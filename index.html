@@ -190,6 +190,11 @@ button.sk:hover, a.sk:hover { transform: rotate(0) translate(-1px,-2px); box-sha
 .mc-dot { position: absolute; right: 3px; bottom: 2px; color: var(--dot); font-size: 1rem; line-height: 1; }
 .mc-edit { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 @media (min-width: 760px) { .mc-day { min-height: 96px; } .mc-t { font-size: .85rem; } .mc-lunar { font-size: .78rem; } }
+.choose-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+.choose-btn { border: 2px solid var(--line); background: var(--card); border-radius: 14px 8px 16px 10px / 10px 16px 8px 14px; padding: 16px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: 2px 3px 0 var(--shadow); color: var(--ink); }
+.choose-btn b { font-family: var(--font-hand); font-size: 1.7rem; }
+.choose-btn small { font-size: .8rem; color: var(--ink-soft); text-align: center; }
+.choose-btn.on { background: var(--marker); color: var(--marker-ink); }
 .divider { display: block; width: 100%; height: 10px; overflow: visible; }
 .divider path { fill: none; stroke: var(--line); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .search { border: 0; border-bottom: 2px solid var(--line); background: transparent; width: 100%; padding: 8px 0; font: inherit; color: var(--ink); }
@@ -418,11 +423,14 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 
 const EXERCISES = [
   { id: 'thanks', title: '감사 세 줄', time: '3분',
-    intro: '오늘 감사했던 일, 감탄했던 일, 감동했던 일을 한 줄씩 적고, 그중 하나를 골라 왜 그랬는지 적어요.', meta: '3분 ·',
-    desc: '오늘의 감사 · 감탄 · 감동 한 줄씩과 그중 하나의 이유.',
+    intro: '감사 · 감탄 · 감동 중 하나를 골라 오늘 있었던 일 세 가지를 적고, 그중 하나를 골라 이유를 적어요.', meta: '3분 ·',
+    desc: '감사 · 감탄 · 감동 중 하나를 골라 세 줄과 그중 하나의 이유.',
+    titleFromChoice: true,
     steps: [
-      { p: '오늘의 감사 · 감탄 · 감동', t: 'list', n: 3, labels: ['감사', '감탄', '감동'], h: '아주 작은 것도 좋아요. 고마웠던 일, 와 했던 일, 마음이 뭉클했던 일.' },
-      { p: '그중 하나를 골라, 그 이유를 적어요.', show: 0, pickShow: true, h: '위에서 하나를 누르면 글 앞에 들어가요.' }
+      { p: '오늘은 무엇을 적을까요?', t: 'choose', options: ['감사', '감탄', '감동'],
+        hints: { '감사': '고마웠던 일', '감탄': '와! 했던 일', '감동': '마음이 뭉클했던 일' } },
+      { p: '오늘 감사했던 일 세 가지', t: 'list', n: 3, h: '아주 작은 것도 좋아요.' },
+      { p: '그중 하나를 골라, 감사한 이유를 적어요.', show: 1, pickShow: true, h: '위에서 하나를 누르면 글 앞에 들어가요.' }
     ] },
   { id: 'create10', title: '현실 창조 10단계', time: '10분', heading: '소망 그리기',
     desc: '이루고 싶은 것 하나를 골라, 이미 이뤄진 날의 장면을 그리고 오늘 뻗을 한 발을 정해요.',
@@ -618,7 +626,9 @@ function viewRun(id) {
       : `<p class="desc" style="margin-bottom:10px">${s.show === 'can' ? '할 수 있는 것으로 나눈 걱정이 없어요.' : '어쩔 수 없는 것으로 나눈 걱정이 없어요.'} 그래도 적고 싶은 게 있으면 적어요.</p>`;
   }
   let input;
-  if (s.t === 'list') {
+  if (s.t === 'choose') {
+    input = `<div class="choose-row">${s.options.map(o => `<button type="button" class="choose-btn ${a === o ? 'on' : ''}" data-choose="${o}"><b>${o}</b><small>${esc((s.hints || {})[o] || '')}</small></button>`).join('')}</div>`;
+  } else if (s.t === 'list') {
     input = `<div class="list-fields">${a.map((v, i) => `
       <label><b>${s.labels ? '' : i + 1}</b>${s.labels ? `<span class="step-label" style="flex:none;width:5em">${s.labels[i]}</span>` : ''}
       <input class="field" id="f${i}" data-li="${i}" value="${esc(v)}" placeholder="${s.ph ? esc(s.ph[i]) : ''}" aria-label="${s.labels ? s.labels[i] : i + 1 + '번'}"></label>`).join('')}</div>`;
@@ -675,7 +685,8 @@ function viewDone(ex) {
 function saveDraft() { if (run && !run.done) { run.savedAt = Date.now(); store.set('draft:' + run.id, run); } }
 function finishRun() {
   const ex = exById(run.id);
-  const e = { id: 'e' + Date.now(), ex: run.id, title: ex.title, date: today(), at: Date.now(),
+  const chosen = ex.titleFromChoice ? run.answers[run.steps.findIndex(x => x.t === 'choose')] : '';
+  const e = { id: 'e' + Date.now(), ex: run.id, title: chosen ? `${chosen} 세 줄` : ex.title, date: today(), at: Date.now(),
     steps: run.steps.map((s, i) => ({ p: s.p, t: s.t || 'text', labels: s.labels, a: run.answers[i] }))
       .filter(st => !ex.build || hasAnswer(st.a)) };
   entries.unshift(e); saveEntries(); store.del('draft:' + run.id); tomb('draft:' + run.id);
@@ -1314,6 +1325,7 @@ let entryEdit = null;
 // 쓴 기록 수정: 질문마다 글 칸이 열려요
 function viewEntryEdit(e) {
   const field = (s, i) => {
+    if (s.t === 'choose') return `<p><b>${esc(s.a)}</b></p>`;
     if (s.t === 'sort') return `<div>${s.a.map((x, j) => `<div class="sort-item"><span>${esc(x.t)}</span><div class="seg">
         <button type="button" data-esort="${i}:${j}" data-can="1" class="${x.can === true ? 'on' : ''}">할 수 있어요</button>
         <button type="button" data-esort="${i}:${j}" data-can="0" class="${x.can === false ? 'on' : ''}">어쩔 수 없어요</button></div></div>`).join('') || '<p class="step-label">(나눈 걱정이 없어요)</p>'}</div>`;
@@ -1373,7 +1385,16 @@ function afterRender(h) {
     };
     if ($('ownBtn')) $('ownBtn').onclick = () => { s.own = true; s.p = ''; saveDraft(); route(); $('ownQ').focus(); };
     $('prev').onclick = () => { run.step--; saveDraft(); route(); };
+    document.querySelectorAll('[data-choose]').forEach(b => b.onclick = () => {
+      const c = b.dataset.choose, verb = { '감사': '감사했던', '감탄': '감탄했던', '감동': '감동했던' }[c] || c;
+      run.answers[run.step] = c;
+      const li = run.step + 1, re = run.step + 2;
+      if (run.steps[li]) { run.steps[li].p = `오늘 ${verb} 일 세 가지`; run.steps[li].h = `${(s.hints || {})[c] || ''}. 아주 작은 것도 좋아요.`; }
+      if (run.steps[re]) run.steps[re].p = `그중 하나를 골라, ${c}한 이유를 적어요.`;
+      run.step++; saveDraft(); route(); window.scrollTo(0, 0);
+    });
     $('next').onclick = () => {
+      if (s.t === 'choose' && !run.answers[run.step]) return toast('감사 · 감탄 · 감동 중 하나를 골라 주세요');
       if (run.step < run.steps.length - 1) { run.step++; saveDraft(); route(); window.scrollTo(0, 0); }
       else if (!run.answers.some(hasAnswer)) toast('한 칸이라도 적으면 책장에 꽂을 수 있어요');
       else finishRun();
@@ -2013,7 +2034,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 62;
+const APP_VERSION = 63;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
