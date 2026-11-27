@@ -418,11 +418,11 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 
 const EXERCISES = [
   { id: 'thanks', title: '감사 세 줄', time: '3분',
-    intro: '오늘 고마웠던 일 세 가지를 적고, 그중 하나가 왜 고마웠는지 적어요.', meta: '3분 ·',
-    desc: '오늘 고마웠던 일 세 가지와 그중 하나가 고마웠던 이유.',
+    intro: '오늘 감사했던 일, 감탄했던 일, 감동했던 일을 한 줄씩 적고, 그중 하나를 골라 왜 그랬는지 적어요.', meta: '3분 ·',
+    desc: '오늘의 감사 · 감탄 · 감동 한 줄씩과 그중 하나의 이유.',
     steps: [
-      { p: '오늘 고마웠던 일 세 가지', t: 'list', n: 3, h: '아주 작은 것도 좋아요.' },
-      { p: '그중 하나를 골라, 고마웠던 이유를 적어요.', show: 0, pickShow: true, h: '위에서 하나를 누르면 글 앞에 들어가요.' }
+      { p: '오늘의 감사 · 감탄 · 감동', t: 'list', n: 3, labels: ['감사', '감탄', '감동'], h: '아주 작은 것도 좋아요. 고마웠던 일, 와 했던 일, 마음이 뭉클했던 일.' },
+      { p: '그중 하나를 골라, 그 이유를 적어요.', show: 0, pickShow: true, h: '위에서 하나를 누르면 글 앞에 들어가요.' }
     ] },
   { id: 'create10', title: '현실 창조 10단계', time: '10분', heading: '소망 그리기',
     desc: '이루고 싶은 것 하나를 골라, 이미 이뤄진 날의 장면을 그리고 오늘 뻗을 한 발을 정해요.',
@@ -606,10 +606,12 @@ function viewRun(id) {
   if (typeof s.show === 'number') {
     const src = run.answers[s.show];
     // 앞에서 쓴 것을 번호와 함께 보여 줘요 (번호는 앞 칸의 순서 그대로)
-    const items = Array.isArray(src) ? src.map((t, i) => [t, i + 1]).filter(([t]) => t && t.trim()) : src ? [[src, 0]] : [];
+    const labs = run.steps[s.show].labels;
+    const items = Array.isArray(src) ? src.map((t, i) => [t, labs ? labs[i] : i + 1]).filter(([t]) => t && t.trim()) : src ? [[src, 0]] : [];
+    const tagOf = n => typeof n === 'string' ? `<b>${esc(n)}</b> ` : n ? n + '. ' : '';
     if (items.length) above = `<div class="chips">${items.map(([t, n]) => s.pickShow
-      ? `<button type="button" class="chip pick-chip ${String(a).startsWith('「' + t + '」') ? 'on' : ''}" data-showpick="${esc(t)}">${n ? n + '. ' : ''}${esc(t)}</button>`
-      : `<span class="chip">${n ? n + '. ' : ''}${esc(t)}</span>`).join('')}</div>`;
+      ? `<button type="button" class="chip pick-chip ${String(a).startsWith('「' + t + '」') ? 'on' : ''}" data-showpick="${esc(t)}">${tagOf(n)}${esc(t)}</button>`
+      : `<span class="chip">${tagOf(n)}${esc(t)}</span>`).join('')}</div>`;
   } else if (s.show === 'can' || s.show === 'cannot') {
     const items = canList(run, s.show === 'can');
     above = items.length ? `<div class="chips">${items.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>`
@@ -1316,8 +1318,9 @@ function viewEntryEdit(e) {
         <button type="button" data-esort="${i}:${j}" data-can="1" class="${x.can === true ? 'on' : ''}">할 수 있어요</button>
         <button type="button" data-esort="${i}:${j}" data-can="0" class="${x.can === false ? 'on' : ''}">어쩔 수 없어요</button></div></div>`).join('') || '<p class="step-label">(나눈 걱정이 없어요)</p>'}</div>`;
     if (Array.isArray(s.a)) return `<div class="list-fields">${s.a.map((v, j) => `<label><b>${s.labels ? '' : j + 1}</b>${s.labels ? `<span class="step-label" style="flex:none;width:5em">${esc(s.labels[j])}</span>` : ''}<input class="field" data-ei="${i}" data-ej="${j}" value="${esc(v)}" autocomplete="off"></label>`).join('')}</div>`;
-    const prev = i > 0 && e.ex === 'thanks' && Array.isArray(e.steps[i - 1].a) ? e.steps[i - 1].a.map((t, j) => [t, j + 1]).filter(([t]) => t && t.trim()) : [];
-    const chipsHtml = prev.length ? `<div class="chips" style="margin-bottom:8px">${prev.map(([t, n]) => `<button type="button" class="chip pick-chip ${String(s.a).startsWith('「' + t + '」') ? 'on' : ''}" data-epick="${i}" data-t="${esc(t)}">${n}. ${esc(t)}</button>`).join('')}</div>
+    const pl = i > 0 ? e.steps[i - 1].labels : null;
+    const prev = i > 0 && e.ex === 'thanks' && Array.isArray(e.steps[i - 1].a) ? e.steps[i - 1].a.map((t, j) => [t, pl ? pl[j] : j + 1]).filter(([t]) => t && t.trim()) : [];
+    const chipsHtml = prev.length ? `<div class="chips" style="margin-bottom:8px">${prev.map(([t, n]) => `<button type="button" class="chip pick-chip ${String(s.a).startsWith('「' + t + '」') ? 'on' : ''}" data-epick="${i}" data-t="${esc(t)}">${typeof n === 'string' ? `<b>${esc(n)}</b> ` : n + '. '}${esc(t)}</button>`).join('')}</div>
       <p class="step-label" style="margin:0 0 6px">하나를 누르면 이유 앞에 「 」로 들어가요.</p>` : '';
     return `${chipsHtml}<textarea data-ei="${i}" rows="4" class="grow">${esc(s.a)}</textarea>`;
   };
@@ -2010,7 +2013,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 61;
+const APP_VERSION = 62;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
