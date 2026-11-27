@@ -1,5 +1,5 @@
 // 마음 공책 오프라인 지원. 화면 파일만 저장하고, 기록은 다루지 않습니다.
-const CACHE = 'maeum-notebook-v63';
+const CACHE = 'maeum-notebook-v64';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './korean-lunar-calendar.min.js'];
 
 self.addEventListener('install', e => {
@@ -16,7 +16,7 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin && url.search) return;
   // 화면(html)은 새 버전을 먼저 받아 보고, 인터넷이 없으면 저장해 둔 것을 씁니다.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return r; })
+    e.respondWith(fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return r; })
       .catch(() => caches.match('./index.html')));
     return;
   }

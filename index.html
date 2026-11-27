@@ -595,7 +595,9 @@ function viewHome() {
 function startRun(id) {
   const ex = exById(id); if (!ex) return null;
   const draft = store.get('draft:' + id, null);
-  if (draft) return draft;
+  const shape = st => st.map(x => x.t || 'text').join(',');
+  if (draft && (ex.build || shape(draft.steps || []) === shape(ex.steps))) return draft;
+  if (draft) { store.del('draft:' + id); tomb('draft:' + id); }   // 카드 모양이 바뀌었으면 예전 쓰다 만 글은 정리
   const steps = (ex.build ? ex.build() : ex.steps).map(s => ({ ...s }));
   return { id, step: 0, steps, answers: steps.map(s => s.t === 'list' ? Array(s.n).fill('') : s.t === 'sort' ? [] : '') };
 }
@@ -2034,7 +2036,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 63;
+const APP_VERSION = 64;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
@@ -2058,11 +2060,12 @@ async function doUpdate() {
     if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); }
     const reg = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration();
     if (reg) await reg.update().catch(() => {});
-    await fetch('./index.html', { cache: 'reload' });
-    await fetch('./', { cache: 'reload' });
   } catch (e) {}
-  location.reload();
+  const v = latestVersion > APP_VERSION ? latestVersion : Date.now();
+  location.replace('./?v=' + v + (location.hash || ''));
 }
+// 업데이트 뒤 주소에 붙은 ?v= 는 지워서 깔끔하게
+try { if (/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
 function viewUpdateBox() {
   const has = latestVersion > APP_VERSION;
   return `<section class="sk" style="transform:none;display:flex;flex-direction:column;gap:10px;margin-top:8px">
