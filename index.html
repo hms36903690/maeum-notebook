@@ -13,7 +13,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap">
 <link rel="manifest" href="./manifest.webmanifest">
-<script src="./korean-lunar-calendar.min.js"></script>
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
@@ -98,98 +97,12 @@ button.sk:hover, a.sk:hover { transform: rotate(0) translate(-1px,-2px); box-sha
   display: grid; place-items: center; font-family: var(--font-hand); font-weight: 700; color: var(--marker-ink); font-size: 1.3rem;
 }
 
-.tb-date { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.tb-date h2 { font-size: 1.35rem; text-align: center; }
-.tb-datebtn { flex: 1; border: 0; background: none; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border-radius: 10px; }
-.tb-datebtn:hover { background: color-mix(in srgb, var(--marker) 35%, transparent); }
-.tb-datebtn .caret { font-size: .9rem; color: var(--ink-soft); }
-.tb-top { display: flex; flex-direction: column; gap: 4px; }
-.tb-top label { display: flex; align-items: center; gap: 10px; }
-.tb-top input[type=checkbox], .tb-check {
   appearance: none; -webkit-appearance: none; flex: none; margin: 0; cursor: pointer;
   width: 26px; height: 26px; border: 2px solid var(--line); background: var(--card);
   border-radius: 4px 6px 3px 5px / 5px 3px 6px 4px; box-shadow: 1px 2px 0 var(--shadow);
   display: inline-grid; place-content: center;
 }
-.tb-check::after { content: ""; width: 12px; height: 7px; border-left: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(-45deg) translate(1px, -2px) scale(0); transition: transform .12s; }
-.tb-check:checked { background: var(--leaf-pale); }
-.tb-check:checked::after { transform: rotate(-45deg) translate(1px, -2px) scale(1); }
-.tb-check:focus-visible { outline: 2px dashed var(--ink); outline-offset: 2px; }
-.tb-half label.habit { cursor: pointer; }
-.tb-top .num { font-family: var(--font-hand); font-weight: 700; font-size: 1.3rem; width: 1em; flex: none; }
-.tb-top .done .field { text-decoration: line-through; color: var(--ink-soft); }
-.tb-grid { display: grid; grid-template-columns: 3.6em 1fr 1fr; border-top: 1.5px solid var(--line); }
-.tb-hd { font-size: .85rem; color: var(--ink-soft); padding: 6px 8px; border-bottom: 1.5px solid var(--line); font-weight: 700; }
-.tb-hd:nth-child(3) { border-left: 1px dashed var(--shadow); }
-.tb-grid .hr { font-family: var(--font-body); font-size: .9rem; font-weight: 700; color: var(--ink); padding: 8px 6px 0 0; }
-.tb-grid .hr.half { font-weight: 400; color: var(--ink-soft); }
-.tb-grid .hr.half { border-bottom-width: 1.5px; border-bottom-color: var(--shadow); }
-.tb-grid .hr.nowt { color: var(--dot); }
-.tb-cell .pin { float: right; font-size: .75rem; margin-left: 4px; }
-.tb-cell.act { background: transparent; }
-.tb-cell.act.done { background: color-mix(in srgb, var(--leaf-pale) 75%, transparent); }
-.tb-cell.act.done .t { text-decoration: none; }
-.tb-grid .hr { font-family: var(--font-hand); font-weight: 700; font-size: 1.05rem; padding: 6px 4px 0 0; text-align: right; border-bottom: 1px solid var(--shadow); font-variant-numeric: tabular-nums; }
-.tb-cell { min-height: 40px; border: 0; border-left: 1px dashed var(--shadow); border-bottom: 1px solid var(--shadow); background: transparent; text-align: left; padding: 6px 8px; font-size: .92rem; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
-.tb-cell .t { display: block; }
-.tb-cell .m { display: block; font-size: .72rem; color: var(--ink-soft); }
-.tb-cell.fill { background: color-mix(in srgb, var(--marker) 55%, transparent); }
-.tb-cell.done { background: color-mix(in srgb, var(--leaf-pale) 70%, transparent); }
-.tb-cell.done .t { text-decoration: line-through; }
-.tb-cell.now { box-shadow: inset 3px 0 0 var(--dot); }
-.tb-cell.edit { outline: 2px solid var(--ink); outline-offset: -2px; }
-.tb-edit { grid-column: 1 / -1; background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 12px; margin: 6px 0 10px; display: flex; flex-direction: column; gap: 10px; }
-.tb-edit .chips { margin: 0; }
-.tb-edit .chip { background: var(--card); cursor: pointer; }
-.tb-dump { min-height: 6em; }
-.tb-half { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
-.tb-half > .sk { padding: 16px 14px; min-width: 0; }
-.tb-half .habit { gap: 8px; padding: 8px 0; }
-.tb-half .ck-row { flex-wrap: wrap; row-gap: 4px; border-bottom: 0; }
-.ck-name { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.ck-row.dragging { position: relative; z-index: 3; background: var(--card); box-shadow: 0 6px 14px rgba(0,0,0,.18); border-radius: 8px; opacity: .97; }
-.ck-row.dragging .ck-name span { font-weight: 700; }
-.ck-name span { overflow-wrap: anywhere; }
-.ck-paren { flex: 1 1 4em; display: flex; align-items: center; gap: 2px; min-width: 4em; color: var(--ink-soft); }
-.habit .ck-note { flex: 1; min-width: 0; width: 100%; font: inherit; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid transparent; padding: 0 2px; height: 1.6em; }
-.habit .ck-note:focus { outline: none; border-bottom-color: var(--shadow); }
-.tb-half .field { min-width: 0; }
-.tb-half .habit input[data-rename] { flex: 1 1 auto; width: auto; min-width: 0; }
-.tb-memo { flex: 1 0 auto; min-height: 9.5em; resize: none; overflow: hidden; }
-.tb-dump { overflow: hidden; resize: none; }
-.tb-range { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--ink-soft); font-size: .9rem; }
-.tb-range select { font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: 8px; padding: 2px 6px; }
 .update-bar { width: 100%; border: 2px solid var(--line); background: var(--marker); color: var(--marker-ink); border-radius: 12px; padding: 8px 12px; font-size: .95rem; text-align: center; box-shadow: 2px 3px 0 var(--shadow); }
-.mc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.mc-head h1 { font-size: 2.6rem; text-align: center; flex: 1; }
-.mc-head h1 small { font-size: 1rem; font-family: var(--font-body); color: var(--ink-soft); display: block; font-weight: 400; }
-.mc-wrap { display: flex; flex-direction: column; gap: 14px; }
-@media (min-width: 760px) { .wrap:has(.mc-wrap) { max-width: 1040px; } .mc-wrap { display: grid; grid-template-columns: minmax(220px, 30%) 1fr; align-items: start; } }
-.mc-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.mc-affirm { background: var(--tb4); border-radius: 6px; padding: 8px 10px; }
-.mc-affirm textarea { min-height: 5.7em; font-size: .95rem; }
-.mc-sec { display: flex; flex-direction: column; }
-.mc-band { color: var(--ink); font-size: .9rem; font-weight: 700; text-align: center; padding: 4px 6px; border-radius: 4px; }
-.mc-lines { min-height: 3.8em; font-size: .95rem; }
-.mc-cal { min-width: 0; }
-.mc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1.5px solid var(--line); border-left: 1px solid var(--shadow); }
-.mc-dow { text-align: center; font-size: .82rem; padding: 4px 0; border-right: 1px solid var(--shadow); border-bottom: 1.5px solid var(--line); font-weight: 700; }
-.mc-dow.sun, .mc-num.sun { color: #c4553a; }
-.mc-dow.sat, .mc-num.sat { color: #3d6fb4; }
-.mc-empty { border-right: 1px solid var(--shadow); border-bottom: 1px solid var(--shadow); }
-.mc-day { min-height: 74px; border: 0; border-right: 1px solid var(--shadow); border-bottom: 1px solid var(--shadow); background: transparent; text-align: left; padding: 4px 4px 6px; display: flex; flex-direction: column; gap: 3px; position: relative; min-width: 0; color: var(--ink); }
-.mc-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--line); border-radius: 3px; font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--card); }
-.mc-day.done .mc-num { background: var(--leaf-pale); color: var(--ink); }
-.mc-day.today .mc-num { outline: 2px solid var(--dot); outline-offset: 1px; }
-.mc-day.sel { background: color-mix(in srgb, var(--marker) 45%, transparent); }
-.mc-t { font-size: .74rem; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere; border-top: 1px dashed var(--shadow); padding-top: 2px; }
-.mc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 2px; }
-.mc-lunar { font-size: .66rem; color: var(--ink-soft); line-height: 1.2; padding-top: 1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mc-lunar.first { color: var(--ink); font-weight: 700; }
-.mc-lunar-h { display: block; font-family: var(--font-body); font-size: .85rem; font-weight: 400; color: var(--ink-soft); }
-.mc-dot { position: absolute; right: 3px; bottom: 2px; color: var(--dot); font-size: 1rem; line-height: 1; }
-.mc-edit { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-@media (min-width: 760px) { .mc-day { min-height: 96px; } .mc-t { font-size: .85rem; } .mc-lunar { font-size: .78rem; } }
 .choose-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
 .choose-btn { border: 2px solid var(--line); background: var(--card); border-radius: 14px 8px 16px 10px / 10px 16px 8px 14px; padding: 16px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: 2px 3px 0 var(--shadow); color: var(--ink); }
 .choose-btn b { font-family: var(--font-hand); font-size: 1.7rem; }
@@ -403,6 +316,14 @@ const store = {
 };
 // 기기 사이에서 '나중에 고친 쪽'이 이기도록 고친 시각을 함께 남겨요
 function setStamped(k, v) { const st = store.get('stamps', {}); st[k] = Date.now(); store.set('stamps', st); store.set(k, v); }
+// 예전에 쓰던 월간 계획·타임박싱 기록 지우기
+const OLD_KEYS = ['timebox', 'monthly', 'tbChecklist', 'tbRange', 'tbFixed', 'tbFixedV'];
+function purgeOld() {
+  let had = false;
+  for (const k of OLD_KEYS) if (k in DB) { delete DB[k]; had = true; }
+  if (DB.stamps) for (const k of OLD_KEYS) if (k in DB.stamps) { delete DB.stamps[k]; had = true; }
+  if (had) saveNow();
+}
 function tomb(k) { const d = store.get('deleted', {}); d[k] = Date.now(); store.set('deleted', d); }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -531,14 +452,12 @@ function route() {
   if (h === 'month' || h === 'timebox') { location.replace('#home'); return; }   // 월간 계획·타임박싱은 뺐어요 (써 둔 기록은 지우지 않고 보관)
   if (h === 'security') { location.hash = 'shelf'; return; }
   if (false) { document.getElementById('tabs').innerHTML = TABS.map(([k, l]) => `<button type="button" class="${k === 'shelf' ? 'on' : ''}" data-go="${k}">${l}</button>`).join(''); app.innerHTML = viewSecurity(); afterSecurity(); return; }
-  const base = h.startsWith('ex-') || h === 'map' || h === 'timebox' || h === 'month' ? 'home' : h.startsWith('entry-') ? 'shelf' : h;
+  const base = h.startsWith('ex-') || h === 'map' ? 'home' : h.startsWith('entry-') ? 'shelf' : h;
   document.getElementById('tabs').innerHTML = TABS.map(([k, l]) =>
     `<button type="button" class="${k === base ? 'on' : ''}" data-go="${k}">${l}</button>`).join('');
-  document.getElementById('sideGo').hidden = base !== 'home' || h === 'month';
+  document.getElementById('sideGo').hidden = base !== 'home';
   if (h.startsWith('ex-')) app.innerHTML = viewRun(h.slice(3));
   else if (h === 'map') app.innerHTML = viewMap();
-  else if (h === 'timebox') app.innerHTML = viewTimebox();
-  else if (h === 'month') app.innerHTML = viewMonth();
   else if (h === 'together') app.innerHTML = viewTogether();
   else if (h === 'calendar') app.innerHTML = viewCalendar();
   else if (h.startsWith('entry-')) app.innerHTML = viewEntry(h.slice(6));
@@ -776,413 +695,6 @@ function viewMap() {
   <div class="actions"><button type="button" class="btn ghost" id="editMap">지도 수정</button><button type="button" class="btn ghost" id="resetMap">${confirmDel === 'map' ? '정말 새로 시작할까요? 한 번 더 누르면 지워져요' : '새 나무 심기'}</button></div>`;
 }
 
-// ---------- 월간 계획 ----------
-// 종이 플래너처럼: 왼쪽에 이달의 확언과 할 일 칸들, 오른쪽에 날짜마다 체크·한 줄·메모
-const MONTH_SECTIONS = [
-  ['must', '이달에 꼭 실행해야 하는 일', 'var(--tb2)'],
-  ['later', '미루어도 되는 일 (급하지 않은 일)', 'var(--tb4)'],
-  ['delegate', '위임하라 (다른 누군가가 할 수 있는 일)', 'var(--tb1)'],
-  ['etc', '기타', 'var(--shadow)']
-];
-let monthKey = null, monthSel = null;
-// 음력 (한국천문연구원 기준 korean-lunar-calendar). 부품을 못 불러오면 음력만 빼고 보여 줘요
-function lunarOf(y, m, d) {
-  try {
-    const c = new KoreanLunarCalendar();
-    if (!c.setSolarDate(y, m, d)) return null;
-    const l = c.getLunarCalendar();
-    return { m: l.month, d: l.day, leap: !!l.intercalation };
-  } catch (e) { return null; }
-}
-const ymKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-function monthAll() { return store.get('monthly', {}); }
-function monthGet(k) { return Object.assign({ affirm: '', must: '', later: '', delegate: '', etc: '', days: {} }, monthAll()[k] || {}); }
-function monthSave(k, m) { const all = monthAll(); m.mod = Date.now(); all[k] = m; store.set('monthly', all); }
-function monthSummary() {
-  const k = ymKey(new Date()), m = monthAll()[k];
-  if (!m) return '이달의 확언과 꼭 할 일을 적고, 날짜마다 일정을 체크해요 →';
-  const days = Object.values(m.days || {}), filled = days.filter(x => x.t || x.note).length, done = days.filter(x => x.done).length;
-  const first = (m.must || '').split('\n').map(x => x.trim()).filter(Boolean)[0];
-  return `이번 달 일정 ${filled}개 · 체크 ${done}개${first ? ' · 꼭 할 일: ' + esc(first) : ''} →`;
-}
-function viewMonth() {
-  const k = monthKey || ymKey(new Date()), m = monthGet(k);
-  const [y, mo] = k.split('-').map(Number);
-  const first = new Date(y, mo - 1, 1).getDay(), last = new Date(y, mo, 0).getDate(), td = today();
-  let cells = ['일', '월', '화', '수', '목', '금', '토'].map((d, i) => `<span class="mc-dow ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</span>`).join('');
-  for (let i = 0; i < first; i++) cells += '<span class="mc-empty"></span>';
-  for (let d = 1; d <= last; d++) {
-    const dd = m.days[d] || {}, dk = `${k}-${pad(d)}`, wd = (first + d - 1) % 7;
-    cells += `<button type="button" class="mc-day ${dd.done ? 'done' : ''} ${dk === td ? 'today' : ''} ${monthSel === d ? 'sel' : ''}" data-mday="${d}" aria-label="${mo}월 ${d}일">
-      <span class="mc-top"><span class="mc-num ${wd === 0 ? 'sun' : wd === 6 ? 'sat' : ''}">${dd.done ? '✓' : d}</span>${(() => { const l = lunarOf(y, mo, d); return l ? `<span class="mc-lunar ${l.d === 1 || d === 1 ? 'first' : ''}">${l.leap ? '윤' : ''}${l.d === 1 || d === 1 ? l.m + '.' + l.d : l.d}</span>` : ''; })()}</span>
-      <span class="mc-t">${esc(dd.t || '')}</span>${dd.note ? '<span class="mc-dot">•</span>' : ''}</button>`;
-  }
-  const sel = monthSel ? (m.days[monthSel] || {}) : null;
-  const editor = monthSel ? `<section class="sk mc-edit" style="transform:none">
-      <div class="row"><h2 style="font-size:1.3rem">${mo}월 ${monthSel}일 (${'일월화수목금토'[(first + monthSel - 1) % 7]})${(() => { const l = lunarOf(y, mo, monthSel); return l ? `<small class="mc-lunar-h">음력 ${l.leap ? '윤' : ''}${l.m}월 ${l.d}일</small>` : ''; })()}</h2>
-        <button type="button" class="btn ${sel.done ? 'primary' : ''}" id="mDone">${sel.done ? '했어요 ✓' : '체크하기'}</button></div>
-      <label class="step-label" for="mTitle">이날 일정·할 일</label>
-      <input class="field" id="mTitle" value="${esc(sel.t || '')}" placeholder="예: 친정아버지 기제일" autocomplete="off">
-      <label class="step-label" for="mNote">메모</label>
-      <textarea id="mNote" class="grow" placeholder="예: 음력 9월 15일">${esc(sel.note || '')}</textarea>
-      <div class="actions"><button type="button" class="btn ghost" id="mClear">이날 비우기</button><button type="button" class="btn primary" id="mClose">닫기</button></div>
-    </section>` : '';
-  return `
-  <button type="button" class="back" data-go="home">← 목록으로</button>
-  <div class="mc-head">
-    <button type="button" class="btn ghost" id="mPrevM" aria-label="지난달">‹</button>
-    <h1><small>${y}년</small> ${mo}월</h1>
-    <button type="button" class="btn ghost" id="mNextM" aria-label="다음 달">›</button>
-  </div>
-  ${k !== ymKey(new Date()) ? '<div class="tools" style="justify-content:center"><button type="button" class="btn" id="mThis">이번 달로</button></div>' : ''}
-  <div class="mc-wrap">
-    <aside class="mc-side">
-      <div class="mc-affirm"><textarea id="mAffirm" class="grow" placeholder="이달의 확언 · 감사를 적어요.&#10;예: 다함께 잘 사는 세상을 만들기 위해 나눔을 실천하였더니 풍요로운 삶을 살게 되어서 감사합니다.">${esc(m.affirm)}</textarea></div>
-      ${MONTH_SECTIONS.map(([key, label, color]) => `<div class="mc-sec">
-        <div class="mc-band" style="background:${color}">${label}</div>
-        <textarea class="grow mc-lines" data-msec="${key}" placeholder="한 줄에 하나씩">${esc(m[key])}</textarea></div>`).join('')}
-    </aside>
-    <div class="mc-cal">
-      <div class="mc-grid">${cells}</div>
-      ${editor || '<p class="step-label" style="margin:8px 0 0">날짜를 누르면 그날 일정과 메모를 적고 체크할 수 있어요.</p>'}
-    </div>
-  </div>`;
-}
-function afterMonth() {
-  const $ = id => document.getElementById(id);
-  const k = monthKey || ymKey(new Date());
-  const upd = fn => { const m = monthGet(k); fn(m); monthSave(k, m); };
-  const grow = el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; };
-  document.querySelectorAll('.mc-wrap textarea.grow, .mc-edit textarea.grow').forEach(grow);
-  const shift = n => { const [y, mo] = k.split('-').map(Number); monthKey = ymKey(new Date(y, mo - 1 + n, 1)); monthSel = null; route(); };
-  $('mPrevM').onclick = () => shift(-1);
-  $('mNextM').onclick = () => shift(1);
-  if ($('mThis')) $('mThis').onclick = () => { monthKey = null; monthSel = null; route(); };
-  $('mAffirm').oninput = () => { grow($('mAffirm')); upd(m => m.affirm = $('mAffirm').value); };
-  document.querySelectorAll('[data-msec]').forEach(t => t.oninput = () => { grow(t); upd(m => m[t.dataset.msec] = t.value); });
-  document.querySelectorAll('[data-mday]').forEach(b => b.onclick = () => {
-    const d = +b.dataset.mday; monthSel = monthSel === d ? null : d; route();
-    const ed = document.querySelector('.mc-edit'); if (ed) ed.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  });
-  if (monthSel) {
-    const d = monthSel;
-    const setDay = fn => upd(m => { const dd = { ...(m.days[d] || {}) }; fn(dd); if (!dd.t && !dd.note && !dd.done) delete m.days[d]; else m.days[d] = dd; });
-    $('mTitle').oninput = () => setDay(dd => dd.t = $('mTitle').value);
-    $('mTitle').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('mNote').focus(); } };
-    $('mNote').oninput = () => { grow($('mNote')); setDay(dd => dd.note = $('mNote').value); };
-    $('mDone').onclick = () => { setDay(dd => dd.done = !dd.done); route(); };
-    $('mClear').onclick = () => { upd(m => { delete m.days[d]; }); monthSel = null; route(); };
-    $('mClose').onclick = () => { monthSel = null; route(); };
-  }
-}
-
-// ---------- 타임박싱 ----------
-// 하루를 30분 칸으로 나눠, 우선순위 3가지와 브레인 덤프에서 골라 칸에 넣어요.
-let tbDay = null, tbEdit = null, tbCal = false, tbCalMonth = null, tbListEdit = false;
-function tbList() { return store.get('tbChecklist', ['절', '명상']); }
-const weekday = k => '일월화수목금토'[new Date(k + 'T00:00').getDay()];
-const addDays = (k, n) => { const d = new Date(k + 'T00:00'); d.setDate(d.getDate() + n); return dkey(d); };
-function tbAll() { return store.get('timebox', {}); }
-function tbGet(k) { const d = tbAll()[k]; return Object.assign({ top: [{ t: '', done: false }, { t: '', done: false }, { t: '', done: false }], dump: '', slots: {}, checks: {}, notes: {}, memo: '', actual: {} }, d || {}); }
-function tbSave(k, d) { const all = tbAll(); d.mod = Date.now(); all[k] = d; store.set('timebox', all); }
-function tbActual(d, key) { const a = (d.actual || {})[key]; if (a !== undefined) return a; const own = d.slots[key]; return own && own.done && own.t ? own.t : ''; }
-function tbDoneCount(k) { const d = tbAll()[k]; if (!d) return 0; const keys = new Set([...Object.keys(d.actual || {}), ...Object.keys(d.slots || {})]); let n = 0; for (const key of keys) if (tbActual(tbGet(k), key)) n++; return n; }
-function tbFilled(k) { const d = tbAll()[k]; return d ? Object.values(d.slots || {}).filter(x => x && x.t).length : 0; }
-function tbAny(k) { const d = tbAll()[k]; return !!d && (tbFilled(k) > 0 || tbDoneCount(k) > 0 || d.top.some(x => x.t) || Object.values(d.checks || {}).some(Boolean) || Object.values(d.notes || {}).some(v => (v || '').trim()) || !!(d.memo || '').trim()); }
-function tbDayText(k) {
-  const d = tbAll()[k]; if (!d) return '';
-  const tops = d.top.filter(x => x.t);
-  const list = tbList(), ck = list.filter(n => (d.checks || {})[n]).length;
-  return `계획 ${tbFilled(k)}칸 · 한 일 ${tbDoneCount(k)}칸${tops.length ? ' · 우선순위 ' + tops.filter(x => x.done).length + '/' + tops.length : ''}${list.length ? ' · 체크 ' + ck + '/' + list.length : ''}${tops[0] ? ' · ' + esc(tops[0].t) : ''}`;
-}
-function tbSummary() {
-  const k = today(), d = tbAll()[k];
-  if (!d || !tbAny(k)) return '오늘 할 일을 다 쏟아 내고, 가장 중요한 세 가지를 골라 30분 칸에 넣어요 →';
-  return `오늘 ${tbDayText(k)} →`;
-}
-// 매일 같은 시간에 들어가는 고정 일정 (칸 → 할 일)
-const TB_FIXED_DEFAULT = (() => {
-  const o = {}, put = (from, to, t) => { for (let m = from; m < to; m += 30) o[`${pad(Math.floor(m / 60))}:${m % 60 ? '30' : '00'}`] = t; };
-  put(6 * 60, 7 * 60 + 30, '명상 · 시각화 · 오늘의 타로');
-  put(8 * 60, 12 * 60, '출근 & 업무');
-  put(13 * 60, 17 * 60 + 30, '보험 영업 & 보험 관련 공부');
-  put(18 * 60, 19 * 60 + 30, '집안일 & 저녁');
-  return o;
-})();
-// 이미 고정을 손본 적이 있는 기기에도 새로 정한 고정 일정을 한 번 넣어 줘요
-function tbFixedUpgrade() {
-  const v = store.get('tbFixedV', 1);
-  if (v >= 5) return;
-  if ('tbFixed' in DB) {
-    const fx = { ...DB.tbFixed };
-    if (v < 2) for (const [k, t] of Object.entries(TB_FIXED_DEFAULT)) if (!fx[k]) fx[k] = t;
-    if (v < 3 && !fx['07:00']) fx['07:00'] = '명상 · 시각화 · 오늘의 타로';   // 명상·시각화·타로를 7시 30분까지
-    for (const k of ['11:00', '11:30']) if (!fx[k]) fx[k] = '출근 & 업무';           // 출근 & 업무를 12시까지
-    if (v < 4 && !fx['17:00']) fx['17:00'] = '보험 영업 & 보험 관련 공부';
-    if (fx['17:30'] === '보험 영업 & 보험 관련 공부') delete fx['17:30'];   // 보험 영업은 5시 30분까지
-    setStamped('tbFixed', fx);
-  }
-  store.set('tbFixedV', 5);
-}
-function tbFixed() { return store.get('tbFixed', TB_FIXED_DEFAULT); }
-// 그날 그 칸에 보일 내용: 그날 따로 쓴 것 > 고정 일정 (그날만 비운 칸은 빈칸)
-function tbSlot(d, key) {
-  const own = d.slots[key];
-  if (own) return own.skip ? null : own;
-  const f = tbFixed()[key];
-  return f ? { t: f, done: false, fixed: true } : null;
-}
-function tbRange() { return store.get('tbRange', { from: 6, to: 24 }); }
-const slotKey = (h, m) => `${pad(h)}:${m ? '30' : '00'}`;
-function tbCalendar(k) {
-  const base = tbCalMonth || new Date(k + 'T00:00');
-  const y = base.getFullYear(), m = base.getMonth();
-  const first = new Date(y, m, 1).getDay(), last = new Date(y, m + 1, 0).getDate();
-  let cells = ['일', '월', '화', '수', '목', '금', '토'].map(d => `<span class="dow">${d}</span>`).join('');
-  for (let i = 0; i < first; i++) cells += '<span></span>';
-  for (let d = 1; d <= last; d++) {
-    const dk = `${y}-${pad(m + 1)}-${pad(d)}`, has = tbAny(dk);
-    cells += `<button type="button" data-tbpick="${dk}" class="${has ? 'has' : ''} ${dk === today() ? 'today' : ''} ${dk === k ? 'sel' : ''}" aria-label="${prettyDate(dk)}">${d}</button>`;
-  }
-  const recent = Object.keys(tbAll()).filter(d => d !== k && tbAny(d)).sort().reverse().slice(0, 7);
-  return `<section class="sk" style="transform:none;display:flex;flex-direction:column;gap:12px">
-    <div class="row" style="align-items:center">
-      <button type="button" class="btn ghost" id="tbmPrev" aria-label="이전 달">‹</button>
-      <h2 style="font-size:1.35rem">${y}년 ${m + 1}월</h2>
-      <button type="button" class="btn ghost" id="tbmNext" aria-label="다음 달">›</button></div>
-    <div class="cal">${cells}</div>
-    <p class="step-label">점이 찍힌 날은 타임박싱을 한 날이에요.</p>
-    ${recent.length ? `<div><p class="step-label" style="margin-bottom:6px">최근에 쓴 날</p><div class="chips">${recent.map(d => `<button type="button" class="chip" data-tbpick="${d}">${prettyDate(d).replace(/^\d+년 /, '')} (${weekday(d)}) · 칸 ${tbFilled(d)}</button>`).join('')}</div></div>` : ''}
-  </section>`;
-}
-function viewTimebox() {
-  const k = tbDay || today(), d = tbGet(k), r = tbRange();
-  const now = new Date(), nowKey = k === today() ? slotKey(now.getHours(), now.getMinutes() >= 30) : '';
-  const tops = d.top.map(x => x.t).filter(Boolean);
-  const dumps = d.dump.split('\n').map(x => x.trim()).filter(Boolean);
-  const yday = tbAll()[addDays(k, -1)];
-  const carry = yday ? [...yday.top.filter(x => x.t && !x.done).map(x => x.t)] : [];
-  const [eSide, eKey] = tbEdit ? [tbEdit.slice(0, 1), tbEdit.slice(2)] : ['', ''];
-  const picks = [...new Set([...tops, ...dumps])];
-  const chips = list => list.length ? `<div class="chips">${list.map(t => `<button type="button" class="chip" data-pick="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : '';
-  const colorOf = {}; let nColor = 0;
-  for (let h = r.from; h < r.to; h++) for (const m of [0, 1]) { const c = tbSlot(d, slotKey(h, m)); if (c && c.t && !(c.t in colorOf)) colorOf[c.t] = nColor++ % 8; }
-  let grid = `<span class="tb-hd"></span><span class="tb-hd">계획</span><span class="tb-hd">한 일</span>`;
-  for (let h = r.from; h < r.to; h++) for (const m of [0, 1]) {
-    const key = slotKey(h, m), c = tbSlot(d, key), pinned = !!tbFixed()[key], act = tbActual(d, key), isNow = key === nowKey;
-    grid += `<span class="hr ${m ? 'half' : ''} ${isNow ? 'nowt' : ''}">${m ? ':30' : h + ':00'}</span>
-      <button type="button" class="tb-cell ${m ? 'half' : ''} ${c && c.t ? 'fill' : ''} ${isNow ? 'now' : ''} ${tbEdit === 'p:' + key ? 'edit' : ''}" ${c && c.t ? `style="background: var(--tb${colorOf[c.t]})"` : ''} data-slot="p:${key}" aria-label="${h}시 ${m ? '30분' : ''} 계획">${pinned ? '<span class="pin">📌</span>' : ''}<span class="t">${c && c.t ? esc(c.t) : ''}</span></button>
-      <button type="button" class="tb-cell act ${m ? 'half' : ''} ${act ? 'done' : ''} ${isNow ? 'now' : ''} ${tbEdit === 'a:' + key ? 'edit' : ''}" data-slot="a:${key}" aria-label="${h}시 ${m ? '30분' : ''} 한 일"><span class="t">${act ? esc(act) : ''}</span></button>`;
-    if (eKey === key) {
-      const label = `${h}시 ${m ? '30분' : '정각'}부터 30분`;
-      if (eSide === 'p') {
-        const pinnedNow = tbFixed()[key];
-        grid += `<div class="tb-edit">
-          <label class="step-label" for="slotText">${label} · 계획</label>
-          <input class="field" id="slotText" value="${esc(c ? c.t : '')}" placeholder="이 시간에 할 일" autocomplete="off">
-          ${chips(picks) || '<p class="step-label">우선순위나 브레인 덤프에 적은 일이 여기 나와요. 눌러서 바로 넣을 수 있어요.</p>'}
-          <div class="tools"><button type="button" class="btn primary" id="slotOk">넣기</button><button type="button" class="btn" id="slotNext">다음 칸까지 이어서</button><button type="button" class="btn ghost" id="slotDel">${pinnedNow ? '오늘만 비우기' : '비우기'}</button></div>
-          <div class="tools"><button type="button" class="btn ghost" id="slotPin" style="padding:0">${pinnedNow ? '📌 매일 고정 풀기' : '📌 매일 이 시간에 고정'}</button></div>
-          ${pinnedNow ? `<p class="step-label" style="margin:0">매일 이 시간에 「${esc(pinnedNow)}」가 들어가요. 여기서 고치면 오늘만 바뀌어요.</p>` : ''}
-        </div>`;
-      } else {
-        grid += `<div class="tb-edit">
-          <label class="step-label" for="slotText">${label} · 한 일</label>
-          <input class="field" id="slotText" value="${esc(act)}" placeholder="이 시간에 실제로 한 일" autocomplete="off">
-          ${c && c.t ? `<div class="tools"><button type="button" class="btn" id="asPlan">계획대로 했어요 (${esc(c.t)})</button></div>` : ''}
-          ${chips(picks.filter(t => !c || t !== c.t))}
-          <div class="tools"><button type="button" class="btn primary" id="slotOk">넣기</button><button type="button" class="btn" id="slotNext">다음 칸까지 이어서</button><button type="button" class="btn ghost" id="slotDel">비우기</button></div>
-        </div>`;
-      }
-    }
-  }
-  return `
-  <button type="button" class="back" data-go="home">← 목록으로</button>
-  <header style="display:flex;flex-direction:column;gap:8px"><h1>타임박싱</h1>
-    <p class="lead">할 일을 다 쏟아 내고, 가장 중요한 세 가지를 고른 뒤, 시간 칸에 넣어 하루를 미리 짜요.</p></header>
-  <div class="tb-date">
-    <button type="button" class="btn ghost" id="tbPrev" aria-label="전날">‹</button>
-    <button type="button" class="tb-datebtn" id="tbDateBtn" aria-expanded="${tbCal}"><h2>${prettyDate(k)} (${weekday(k)}) <span class="caret">${tbCal ? '▴' : '▾'}</span></h2><span class="step-label">${tbCal ? '달력 닫기' : '날짜를 누르면 지난 날을 볼 수 있어요'}</span></button>
-    <button type="button" class="btn ghost" id="tbNext" aria-label="다음 날">›</button>
-  </div>
-  ${tbCal ? tbCalendar(k) : ''}
-  ${k !== today() ? '<div class="tools" style="justify-content:center"><button type="button" class="btn" id="tbToday">오늘로</button></div>' : ''}
-  <section class="sk" style="transform:none;display:flex;flex-direction:column;gap:10px">
-    <div class="row"><h2 style="font-size:1.4rem"><span class="hl">우선순위 3가지</span></h2>
-      ${carry.length && !d.top.some(x => x.t) ? '<button type="button" class="btn ghost" id="tbCarry" style="padding:0;font-size:.9rem">전날 못 한 것 가져오기</button>' : ''}</div>
-    <div class="tb-top">${d.top.map((x, i) => `<label class="${x.done ? 'done' : ''}"><span class="num">${i + 1}</span>
-      <input class="field" id="top${i}" data-top="${i}" value="${esc(x.t)}" placeholder="${['오늘 꼭 할 가장 중요한 일', '두 번째로 중요한 일', '세 번째로 중요한 일'][i]}" autocomplete="off">
-      <input type="checkbox" class="tb-check" data-topdone="${i}" ${x.done ? 'checked' : ''} aria-label="${i + 1}번 했어요"></label>`).join('')}</div>
-  </section>
-  <section class="sk" style="transform:none;display:flex;flex-direction:column;gap:8px">
-    <h2 style="font-size:1.4rem">브레인 덤프</h2>
-    <p class="step-label">머릿속에 있는 할 일을 한 줄에 하나씩 다 적어요.</p>
-    <textarea id="tbDump" class="tb-dump" aria-label="브레인 덤프">${esc(d.dump)}</textarea>
-  </section>
-  <section class="sk" style="transform:none;display:flex;flex-direction:column;gap:10px">
-    <div class="row"><h2 style="font-size:1.4rem">시간표</h2><span class="meta">계획 ${tbFilled(k)} · 한 일 ${tbDoneCount(k)}</span></div>
-    <p class="step-label">왼쪽에는 계획, 오른쪽에는 실제로 한 일을 적어요. 칸을 누르면 적을 수 있어요. 지금 시각 줄에는 주황 줄이 있어요.</p>
-    <div class="tb-grid">${grid}</div>
-    <div class="tb-range">
-      <label>시작 <select id="tbFrom">${Array.from({ length: 12 }, (_, i) => i + 4).map(i => `<option value="${i}" ${i === r.from ? 'selected' : ''}>${i}시</option>`).join('')}</select></label>
-      <label>끝 <select id="tbTo">${Array.from({ length: 10 }, (_, i) => i + 16).map(i => `<option value="${i}" ${i === r.to ? 'selected' : ''}>${i === 24 ? '밤 12시' : i === 25 ? '새벽 1시' : i + '시'}</option>`).join('')}</select></label>
-    </div>
-  </section>
-  <div class="tb-half">
-  <section class="sk" style="transform:none;display:flex;flex-direction:column;gap:8px">
-    <div class="row"><h2 style="font-size:1.3rem">매일 체크리스트</h2>
-      <button type="button" class="btn ghost" id="tbListEdit" style="padding:0;font-size:.85rem">${tbListEdit ? '수정 끝' : '항목 수정'}</button></div>
-    ${tbListEdit ? `<div class="tb-top">${tbList().map((n, i) => `<div class="habit"><input class="field" data-rename="${i}" value="${esc(n)}" aria-label="${i + 1}번 항목 이름" autocomplete="off"><button type="button" class="btn ghost" data-rmcheck="${i}" style="padding:0 4px;flex:none" aria-label="${esc(n)} 빼기">✕</button></div>`).join('')}</div>
-      <form id="addCheckForm" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="field" id="newCheck" placeholder="예: 절 108배" autocomplete="off"><button class="btn" type="submit">추가</button></form>
-      <p class="step-label">글자를 눌러 바로 고칠 수 있어요. 고친 목록은 모든 날에 똑같이 나와요.</p>`
-    : tbList().length ? `<div id="ckList">` + tbList().map(n => `<div class="habit ck-row" data-ckname="${esc(n)}"><label class="ck-name"><input type="checkbox" class="tb-check" data-check="${esc(n)}" ${d.checks[n] ? 'checked' : ''}><span style="${d.checks[n] ? 'text-decoration:line-through;color:var(--ink-soft)' : ''}">${esc(n)}</span></label>
-      <span class="ck-paren"><input class="ck-note" data-note="${esc(n)}" value="${esc((d.notes || {})[n] || '')}" aria-label="${esc(n)} 기록" autocomplete="off"></span></div>`).join('') + `</div>${tbList().length > 1 ? '<p class="step-label" style="margin:0">항목 글자를 꾹 누르면 위아래로 옮길 수 있어요.</p>' : ''}`
-    : '<p class="step-label">항목 수정을 눌러 날마다 할 일을 넣어 보세요.</p>'}
-  </section>
-  <section class="sk" style="transform:none;display:flex;flex-direction:column;gap:8px">
-    <h2 style="font-size:1.3rem">메모</h2>
-    <textarea id="tbMemo" class="tb-memo" placeholder="오늘 떠오른 생각, 기억할 것" aria-label="메모">${esc(d.memo)}</textarea>
-  </section>
-  </div>`;
-}
-// 체크리스트 항목을 꾹 눌러서(0.45초) 위아래로 옮기기
-let ckDragging = false, ckEatClick = false;
-document.addEventListener('touchmove', e => { if (ckDragging) e.preventDefault(); }, { passive: false });
-document.addEventListener('click', e => { if (ckEatClick) { e.preventDefault(); e.stopPropagation(); ckEatClick = false; } }, true);
-function bindCheckDrag() {
-  const box = document.getElementById('ckList'); if (!box) return;
-  box.querySelectorAll('.ck-name').forEach(handle => {
-    const row = handle.closest('.ck-row');
-    let timer = null, startY = 0, baseTop = 0, pid = null;
-    const cancel = () => { clearTimeout(timer); timer = null; };
-    handle.addEventListener('pointerdown', e => {
-      if (e.button > 0) return;
-      startY = e.clientY; pid = e.pointerId;
-      timer = setTimeout(() => {
-        timer = null; ckDragging = true; ckEatClick = true;
-        row.classList.add('dragging'); baseTop = row.getBoundingClientRect().top;
-        try { handle.setPointerCapture(pid); } catch (_) {}
-        if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
-      }, 450);
-    });
-    handle.addEventListener('pointermove', e => {
-      if (timer && Math.abs(e.clientY - startY) > 8) return cancel();   // 움직이면 그냥 화면 넘기기
-      if (!ckDragging || !row.classList.contains('dragging')) return;
-      const rows = [...box.querySelectorAll('.ck-row')];
-      const prev = row.previousElementSibling, next = row.nextElementSibling;
-      if (prev && e.clientY < prev.getBoundingClientRect().top + prev.offsetHeight / 2) box.insertBefore(row, prev);
-      else if (next && e.clientY > next.getBoundingClientRect().top + next.offsetHeight / 2) box.insertBefore(next, row);
-      const now = row.getBoundingClientRect().top - (parseFloat(row.style.transform.replace(/[^\d.-]/g, '')) || 0);
-      row.style.transform = `translateY(${e.clientY - startY - (now - baseTop)}px)`;
-    });
-    const end = () => {
-      cancel();
-      if (!ckDragging || !row.classList.contains('dragging')) return;
-      ckDragging = false; row.classList.remove('dragging'); row.style.transform = '';
-      const order = [...box.querySelectorAll('.ck-row')].map(r => r.dataset.ckname);
-      if (order.join('\n') !== tbList().join('\n')) { setStamped('tbChecklist', order); toast('순서를 옮겼어요'); }
-      setTimeout(() => { ckEatClick = false; route(); }, 50);
-    };
-    handle.addEventListener('pointerup', end);
-    handle.addEventListener('pointercancel', end);
-    handle.addEventListener('contextmenu', e => e.preventDefault());
-  });
-}
-function afterTimebox() {
-  const $ = id => document.getElementById(id);
-  const k = tbDay || today();
-  const upd = fn => { const d = tbGet(k); fn(d); tbSave(k, d); };
-  $('tbPrev').onclick = () => { tbDay = addDays(k, -1); tbEdit = null; tbCalMonth = null; route(); };
-  $('tbDateBtn').onclick = () => { tbCal = !tbCal; tbCalMonth = null; tbEdit = null; route(); };
-  document.querySelectorAll('[data-tbpick]').forEach(b => b.onclick = () => { tbDay = b.dataset.tbpick === today() ? null : b.dataset.tbpick; tbCal = false; tbCalMonth = null; tbEdit = null; route(); window.scrollTo(0, 0); });
-  if ($('tbmPrev')) $('tbmPrev').onclick = () => { const b = tbCalMonth || new Date(k + 'T00:00'); tbCalMonth = new Date(b.getFullYear(), b.getMonth() - 1, 1); route(); };
-  if ($('tbmNext')) $('tbmNext').onclick = () => { const b = tbCalMonth || new Date(k + 'T00:00'); tbCalMonth = new Date(b.getFullYear(), b.getMonth() + 1, 1); route(); };
-  $('tbNext').onclick = () => { tbDay = addDays(k, 1); tbEdit = null; tbCalMonth = null; route(); };
-  if ($('tbToday')) $('tbToday').onclick = () => { tbDay = null; tbEdit = null; tbCal = false; tbCalMonth = null; route(); };
-  if ($('tbCarry')) $('tbCarry').onclick = () => {
-    const y = tbGet(addDays(k, -1)), left = y.top.filter(x => x.t && !x.done).map(x => x.t);
-    upd(d => left.slice(0, 3).forEach((t, i) => d.top[i] = { t, done: false })); toast('전날 못 한 것을 가져왔어요'); route();
-  };
-  document.querySelectorAll('[data-top]').forEach(inp => inp.oninput = () => upd(d => d.top[+inp.dataset.top].t = inp.value));
-  document.querySelectorAll('[data-topdone]').forEach(cb => cb.onchange = () => { upd(d => d.top[+cb.dataset.topdone].done = cb.checked); route(); });
-  // 쓰는 만큼 칸이 저절로 길어져요
-  const grow = el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; };
-  [$('tbDump'), $('tbMemo')].forEach(grow);
-  $('tbDump').oninput = () => { grow($('tbDump')); upd(d => d.dump = $('tbDump').value); };
-  $('tbMemo').oninput = () => { grow($('tbMemo')); upd(d => d.memo = $('tbMemo').value); };
-  $('tbListEdit').onclick = () => { tbListEdit = !tbListEdit; route(); };
-  document.querySelectorAll('[data-note]').forEach(inp => inp.oninput = () => upd(d => { d.notes = d.notes || {}; const v = inp.value.trim(); if (v) d.notes[inp.dataset.note] = inp.value; else delete d.notes[inp.dataset.note]; }));
-  bindCheckDrag();
-  document.querySelectorAll('[data-check]').forEach(cb => cb.onchange = () => { upd(d => { d.checks[cb.dataset.check] = cb.checked; }); route(); });
-  document.querySelectorAll('[data-rmcheck]').forEach(b => b.onclick = () => { const l = tbList(); l.splice(+b.dataset.rmcheck, 1); setStamped('tbChecklist', l); route(); });
-  document.querySelectorAll('[data-rename]').forEach(inp => inp.onchange = () => {
-    const i = +inp.dataset.rename, l = tbList(), old = l[i], nu = inp.value.trim();
-    if (!nu || nu === old) { inp.value = old; return; }
-    if (l.includes(nu)) { toast('이미 있는 항목이에요'); inp.value = old; return; }
-    l[i] = nu; setStamped('tbChecklist', l);
-    const all = tbAll();   // 지난 날 체크도 새 이름으로 옮겨요
-    for (const d of Object.values(all)) {
-      if (d.checks && old in d.checks) { d.checks[nu] = d.checks[old]; delete d.checks[old]; d.mod = Date.now(); }
-      if (d.notes && old in d.notes) { d.notes[nu] = d.notes[old]; delete d.notes[old]; d.mod = Date.now(); }
-    }
-    store.set('timebox', all); toast('수정했어요');
-  });
-  document.querySelectorAll('[data-rename]').forEach(inp => inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
-  if ($('addCheckForm')) { $('addCheckForm').onsubmit = ev => { ev.preventDefault(); const n = $('newCheck').value.trim(); if (!n) return; const l = tbList(); if (!l.includes(n)) l.push(n); setStamped('tbChecklist', l); route(); }; }
-  $('tbFrom').onchange = $('tbTo').onchange = () => {
-    let from = +$('tbFrom').value, to = +$('tbTo').value; if (to <= from) to = from + 1;
-    setStamped('tbRange', { from, to }); route();
-  };
-  document.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { tbEdit = tbEdit === b.dataset.slot ? null : b.dataset.slot; route(); if (tbEdit) $('slotText').focus(); });
-  if (tbEdit) {
-    const side = tbEdit.slice(0, 1), key = tbEdit.slice(2), inp = $('slotText');
-    const nextKey = kk => { const h = Number(kk.slice(0, 2)), half = kk.endsWith('30'); return h + (half ? 1 : 0) >= tbRange().to ? null : half ? slotKey(h + 1, 0) : slotKey(h, 1); };
-    const close = () => { tbEdit = null; route(); };
-    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); close(); } };
-    if (side === 'p') {
-      const setSlot = t => upd(d => {
-        const f = tbFixed()[key], old = d.slots[key];
-        if (old && old.done && old.t && !(d.actual || {})[key]) { d.actual = d.actual || {}; d.actual[key] = old.t; }   // 예전 '했어요'는 한 일로 옮겨요
-        if (t && f && t === f) delete d.slots[key];          // 고정 그대로면 따로 저장하지 않아요
-        else if (t) d.slots[key] = { t };
-        else if (f) d.slots[key] = { t: '', skip: true };     // 고정 칸을 오늘만 비우기
-        else delete d.slots[key];
-      });
-      const cur = () => (tbSlot(tbGet(k), key) || { t: '' }).t;
-      inp.oninput = () => setSlot(inp.value.trim());
-      document.querySelectorAll('[data-pick]').forEach(c => c.onclick = () => { setSlot(c.dataset.pick); close(); });
-      $('slotOk').onclick = () => { setSlot(inp.value.trim()); close(); };
-      $('slotDel').onclick = () => { setSlot(''); close(); };
-      $('slotPin').onclick = () => {
-        const fx = { ...tbFixed() };
-        if (fx[key]) { delete fx[key]; setStamped('tbFixed', fx); toast('매일 고정을 풀었어요'); }
-        else { const t = inp.value.trim() || cur(); if (!t) return toast('먼저 할 일을 넣어 주세요'); fx[key] = t; setStamped('tbFixed', fx); upd(d => { delete d.slots[key]; }); toast('매일 이 시간에 고정했어요'); }
-        route(); $('slotText') && $('slotText').focus();
-      };
-      $('slotNext').onclick = () => {
-        const t = inp.value.trim() || cur(); if (!t) return toast('먼저 할 일을 넣어 주세요');
-        setSlot(t); const nk = nextKey(key); if (!nk) return close();
-        upd(d => { const n = tbSlot(d, nk); if (!n || !n.t) d.slots[nk] = { t }; });
-        tbEdit = 'p:' + nk; route(); $('slotText').focus();
-      };
-    } else {
-      const setAct = t => upd(d => { d.actual = d.actual || {}; const old = d.slots[key]; if (old && old.done) { delete old.done; } if (t) d.actual[key] = t; else d.actual[key] = ''; });
-      const cur = () => tbActual(tbGet(k), key);
-      inp.oninput = () => setAct(inp.value.trim());
-      document.querySelectorAll('[data-pick]').forEach(c => c.onclick = () => { setAct(c.dataset.pick); close(); });
-      if ($('asPlan')) $('asPlan').onclick = () => { setAct((tbSlot(tbGet(k), key) || { t: '' }).t); toast('한 일에 넣었어요'); close(); };
-      $('slotOk').onclick = () => { setAct(inp.value.trim()); close(); };
-      $('slotDel').onclick = () => { setAct(''); close(); };
-      $('slotNext').onclick = () => {
-        const t = inp.value.trim() || cur(); if (!t) return toast('먼저 한 일을 적어 주세요');
-        setAct(t); const nk = nextKey(key); if (!nk) return close();
-        upd(d => { if (!tbActual(d, nk)) { d.actual = d.actual || {}; d.actual[nk] = t; } });
-        tbEdit = 'a:' + nk; route(); $('slotText').focus();
-      };
-    }
-  }
-}
-
 // ---------- 하루 한 줄 ----------
 const BASE_CATS = ['운동', '명상', '독서', '확언', '감정일기 쓰기'];
 let postCat = '명상', addingCat = false, postEdit = null;
@@ -1257,8 +769,7 @@ function viewCalendar() {
   const dayEntries = entries.filter(e => e.date === calSel);
   const dayChecks = map && map.checks[calSel] ? map.habits.filter((_, i) => map.checks[calSel][i]) : [];
   const dayPosts = posts.filter(p => p.date === calSel && !p.sample);
-  const tbHas = false;
-  const empty = !dayEntries.length && !dayChecks.length && !dayPosts.length && !tbHas;
+  const empty = !dayEntries.length && !dayChecks.length && !dayPosts.length;
   return `
   <header style="display:flex;flex-direction:column;gap:8px"><h1>일정</h1><p class="lead">점이 찍힌 날은 마음을 들여다본 날이에요.</p></header>
   <section class="sk" style="transform:none">
@@ -1273,7 +784,6 @@ function viewCalendar() {
     ${dayEntries.map(e => `<button type="button" class="sk" data-go="entry-${e.id}"><span class="card-title" style="font-size:1.1rem">${esc(e.title)}</span><p class="desc">${esc(firstLine(e))}</p></button>`).join('')}
     ${dayChecks.length ? `<p>🌿 나의 지도: ${dayChecks.map(esc).join(', ')}</p>` : ''}
     ${dayPosts.map(p => `<p>✎ ${esc(p.text)} <small class="step-label">(${p.cat})</small></p>`).join('')}
-    ${tbHas ? `<button type="button" class="sk" data-tbday="${calSel}"><span class="card-title" style="font-size:1.1rem">타임박싱</span><p class="desc">${tbDayText(calSel)}</p></button>` : ''}
     ${empty ? '<p class="empty">이날은 남긴 기록이 없어요.</p>' : ''}
   </section>`;
 }
@@ -1401,9 +911,6 @@ function afterRender(h) {
     if (ta && !ta.value) ta.focus();
   }
   if (h.startsWith('ex-') && run && run.done) { /* 완료 화면: 다음 진입 시 새로 시작 */ const r = run; setTimeout(() => { if (run === r) run = null; }, 0); }
-  if (h === 'timebox') afterTimebox();
-  if (h === 'month') afterMonth();
-  if (h === 'calendar') document.querySelectorAll('[data-tbday]').forEach(b => b.onclick = () => { tbDay = b.dataset.tbday; tbEdit = null; go('timebox'); });
   if (h === 'map') {
     const f = $('mapForm');
     if (f) f.onsubmit = ev => {
@@ -1512,7 +1019,7 @@ function afterRender(h) {
 document.addEventListener('click', ev => {
   const g = ev.target.closest('[data-go]'); if (!g) return;
   const to = g.dataset.go; if (to.startsWith('ex-') && run && run.done) run = null;
-  confirmDel = null; if (to === 'timebox' && g.closest('#exList, .wrap > button.sk')) { tbDay = null; } tbEdit = null; go(to);
+  confirmDel = null; go(to);
 });
 document.getElementById('sideGo').onclick = () => go('together');
 window.addEventListener('hashchange', route);
@@ -1523,7 +1030,7 @@ function loadState() {
   map = store.get('map', null);
   posts = store.get('posts', null) || SAMPLE_POSTS;
 }
-function openApp() { OPEN = true; lockErr = ''; lockNote = ''; loadState(); tbFixedUpgrade(); touch(); route(); syncNow(); fbInit(); }
+function openApp() { OPEN = true; lockErr = ''; lockNote = ''; loadState(); purgeOld(); touch(); route(); syncNow(); fbInit(); }
 function startFromBox() {
   RAW = readBox();
   if (!RAW) { DB = {}; LOCK = null; return openApp(); }
@@ -1773,19 +1280,11 @@ function mergeDB(a, b) {
     }
     out.map = { ...base, checks, checksAt };
   }
-  const ta = a.timebox || {}, tb = b.timebox || {}, tm = {};
-  for (const d of new Set([...Object.keys(ta), ...Object.keys(tb)])) tm[d] = !ta[d] ? tb[d] : !tb[d] ? ta[d] : ((ta[d].mod || 0) >= (tb[d].mod || 0) ? ta[d] : tb[d]);
-  out.timebox = tm;
-  const ma = a.monthly || {}, mb = b.monthly || {}, mm = {};
-  for (const k of new Set([...Object.keys(ma), ...Object.keys(mb)])) mm[k] = !ma[k] ? mb[k] : !mb[k] ? ma[k] : ((ma[k].mod || 0) >= (mb[k].mod || 0) ? ma[k] : mb[k]);
-  out.monthly = mm;
   const sa = a.stamps || {}, sb = b.stamps || {}, st = { ...sb };
   for (const [k, v] of Object.entries(sa)) st[k] = Math.max(st[k] || 0, v);
   out.stamps = st;
-  for (const k of ['tbChecklist', 'tbRange', 'tbFixed']) {
-    if ((sb[k] || 0) > (sa[k] || 0) && k in b) out[k] = b[k];
-    else if (k in a) out[k] = a[k]; else if (k in b) out[k] = b[k];
-  }
+  for (const k of OLD_KEYS) delete out[k];   // 월간 계획·타임박싱 기록은 모든 기기에서 지워요
+  if (out.stamps) for (const k of OLD_KEYS) delete out.stamps[k];
   out.sync = a.sync || b.sync;
   return out;
 }
@@ -2029,7 +1528,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 65;
+const APP_VERSION = 66;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
