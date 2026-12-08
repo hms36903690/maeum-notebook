@@ -528,6 +528,7 @@ function route() {
   document.querySelector('nav.tabs').hidden = !OPEN;
   if (!OPEN) { document.getElementById('sideGo').hidden = true; app.innerHTML = viewLock(); afterLock(); return; }
   if (h === 'sync') { location.replace('#settings'); return; }
+  if (h === 'month' || h === 'timebox') { location.replace('#home'); return; }   // 월간 계획·타임박싱은 뺐어요 (써 둔 기록은 지우지 않고 보관)
   if (h === 'security') { location.hash = 'shelf'; return; }
   if (false) { document.getElementById('tabs').innerHTML = TABS.map(([k, l]) => `<button type="button" class="${k === 'shelf' ? 'on' : ''}" data-go="${k}">${l}</button>`).join(''); app.innerHTML = viewSecurity(); afterSecurity(); return; }
   const base = h.startsWith('ex-') || h === 'map' || h === 'timebox' || h === 'month' ? 'home' : h.startsWith('entry-') ? 'shelf' : h;
@@ -567,14 +568,6 @@ function viewHome() {
   <button type="button" class="sk" data-go="map">
     <div class="row"><h3 style="font-size:1.4rem">나의 지도</h3><span class="meta">매일 1분</span></div>
     <p class="desc">${mapSummary()}</p>
-  </button>
-  <button type="button" class="sk" data-go="month">
-    <div class="row"><h3 style="font-size:1.4rem">월간 계획</h3><span class="meta">한 달 한 장</span></div>
-    <p class="desc">${monthSummary()}</p>
-  </button>
-  <button type="button" class="sk" data-go="timebox">
-    <div class="row"><h3 style="font-size:1.4rem">타임박싱</h3><span class="meta">매일 아침 5분</span></div>
-    <p class="desc">${tbSummary()}</p>
   </button>
   <svg class="divider" viewBox="0 0 600 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6 C80 3 150 8 230 5 S390 3 470 6 S560 7 598 4"/></svg>
   <div class="list" id="exList">
@@ -1251,7 +1244,7 @@ function viewTogether() {
 }
 
 // ---------- 일정 ----------
-function dayHas(k) { return entries.some(e => e.date === k) || tbAny(k) || (map && map.checks[k] && map.checks[k].some(Boolean)) || posts.some(p => p.date === k && !p.sample); }
+function dayHas(k) { return entries.some(e => e.date === k) || (map && map.checks[k] && map.checks[k].some(Boolean)) || posts.some(p => p.date === k && !p.sample); }
 function viewCalendar() {
   const y = calMonth.getFullYear(), m = calMonth.getMonth();
   const first = new Date(y, m, 1).getDay(), last = new Date(y, m + 1, 0).getDate();
@@ -1264,7 +1257,7 @@ function viewCalendar() {
   const dayEntries = entries.filter(e => e.date === calSel);
   const dayChecks = map && map.checks[calSel] ? map.habits.filter((_, i) => map.checks[calSel][i]) : [];
   const dayPosts = posts.filter(p => p.date === calSel && !p.sample);
-  const tbHas = tbAny(calSel);
+  const tbHas = false;
   const empty = !dayEntries.length && !dayChecks.length && !dayPosts.length && !tbHas;
   return `
   <header style="display:flex;flex-direction:column;gap:8px"><h1>일정</h1><p class="lead">점이 찍힌 날은 마음을 들여다본 날이에요.</p></header>
@@ -2036,7 +2029,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 64;
+const APP_VERSION = 65;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
