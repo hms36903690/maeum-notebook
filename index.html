@@ -124,8 +124,12 @@ button.sk:hover, a.sk:hover { transform: rotate(0) translate(-1px,-2px); box-sha
 .habit-line { display: flex; gap: 10px; align-items: center; }
 .habit-line b { font-family: var(--font-hand); font-size: 1.2rem; width: 1em; flex: none; }
 .habit-line .field { flex: 1; min-width: 0; }
-.habit-link { flex: none; text-decoration: none; font-size: .95rem; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper, #fff); color: var(--ink); white-space: nowrap; }
-.habit-link:empty { display: none; }
+.lf { position: relative; flex: 1; min-width: 0; display: block; }
+.lf .field { width: 100%; }
+.lf .lf-view { position: absolute; inset: 0; pointer-events: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background-image: none; display: none; resize: none; }
+.lf-view a { pointer-events: auto; color: #2f6fb3; text-decoration: underline; }
+.lf.on .lf-view { display: block; }
+.lf.on input { color: transparent; }
 .map-hist a { color: inherit; word-break: break-all; }
 .forest-item { border-bottom: 1px dashed var(--shadow); padding: 6px 0; }
 .forest-head { width: 100%; border: 0; background: none; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 4px 0; color: var(--ink); }
@@ -722,13 +726,13 @@ function viewMap() {
     <form class="sk" id="mapForm" style="transform:none;display:flex;flex-direction:column;gap:14px">
       <h2 style="font-size:1.4rem">내 지도 그리기</h2>
       <div class="goal-row">
-        <label class="goal-main"><span class="prompt" style="display:flex;align-items:center;gap:8px;font-size:1.3rem">목표 <a class="habit-link" style="font-size:.85rem;padding:2px 10px" id="mGL" target="_blank" rel="noopener" ${firstLink(g.goal) ? `href="${esc(firstLink(g.goal))}"` : ''}>${firstLink(g.goal) ? '🔗 열기' : ''}</a></span>
-          <input class="field" id="mGoal" value="${esc(g.goal)}" placeholder="예: 12월 시험 합격하기" required enterkeyhint="next"></label>
+        <label class="goal-main"><span class="prompt" style="display:block;font-size:1.3rem">목표</span>
+          <span class="lf"><input class="field" id="mGoal" value="${esc(g.goal)}" placeholder="예: 12월 시험 합격하기" required enterkeyhint="next"><span class="field lf-view">${linkify(g.goal)}</span></span></label>
         <label class="goal-date"><span class="prompt" style="display:block;font-size:1.3rem">시작한 날</span>
           <input class="field" type="date" id="mSince" value="${esc(g.since || today())}" max="${today()}"></label>
       </div>
       <div><span class="prompt" style="display:block;font-size:1.3rem">꾸준히 할 것 <small class="step-label" style="font-family:var(--font-body)">· ${prettyDate(today()).replace(/^\d+년 /, '')}</small></span>
-        <div class="list-fields">${[0, 1, 2, 3].map(i => `<div class="habit-line"><input type="checkbox" class="box-check" id="mC${i}" ${map && ((map.checks[today()] || [])[i]) ? 'checked' : ''} aria-label="${i + 1}번 오늘 다 했어요"><b>${i + 1}</b><input class="field" id="mH${i}" value="${esc(g.habits[i] || '')}" placeholder="${['영어 단어 50개', '기출문제 1회', '오답 노트 정리', '(비워도 돼요)'][i]}" enterkeyhint="done"><a class="habit-link" id="mL${i}" target="_blank" rel="noopener" ${firstLink(g.habits[i]) ? `href="${esc(firstLink(g.habits[i]))}"` : ''}>${firstLink(g.habits[i]) ? '🔗 열기' : ''}</a></div>`).join('')}</div>
+        <div class="list-fields">${[0, 1, 2, 3].map(i => `<div class="habit-line"><input type="checkbox" class="box-check" id="mC${i}" ${map && ((map.checks[today()] || [])[i]) ? 'checked' : ''} aria-label="${i + 1}번 오늘 다 했어요"><b>${i + 1}</b><span class="lf"><input class="field" id="mH${i}" value="${esc(g.habits[i] || '')}" placeholder="${['영어 단어 50개', '기출문제 1회', '오답 노트 정리', '(비워도 돼요)'][i]}" enterkeyhint="done"><span class="field lf-view">${linkify(g.habits[i] || '')}</span></span></div>`).join('')}</div>
         <p class="step-label" style="margin:6px 0 0">오늘 다 한 것은 앞 네모에 체크하세요. 못 한 건 비워 두면 한눈에 보여요. 목표나 할 것을 고쳤으면 완료(엔터)나 저장을 눌러요.</p></div>
       <div class="actions"><span></span><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${map ? `<button type="button" class="btn ghost" id="resetMap">${confirmDel === 'map' ? '정말 지울까요? 한 번 더 누르면 지워져요' : '새 나무 심기'}</button>` : ''}${map ? `<button type="button" class="btn" id="doneMap">${confirmDel === 'done' ? '정말 완성할까요? 한 번 더 누르면 책장으로' : '🎉 완성'}</button>` : ''}<button class="btn primary" type="submit">${map ? '저장' : '나무 심기'}</button></span></div>
     </form>
@@ -994,9 +998,12 @@ function afterRender(h) {
     });
     if (f) {
       const pv = () => { $('mapPreview').innerHTML = mapPreview($('mGoal').value, [0, 1, 2, 3].map(i => $('mH' + i).value)); };
-      const lk = (inp, a) => { const u = firstLink($(inp).value), el = $(a); if (u) { el.href = u; el.textContent = '🔗 열기'; } else { el.removeAttribute('href'); el.textContent = ''; } };
-      [0, 1, 2, 3].forEach(i => $('mH' + i).addEventListener('input', () => lk('mH' + i, 'mL' + i)));
-      $('mGoal').addEventListener('input', () => lk('mGoal', 'mGL'));
+      // 주소가 들어 있으면 칸 밖에 있을 때 주소를 눌러 바로 가고, 다른 곳을 누르면 고칠 수 있어요
+      ['mGoal', 'mH0', 'mH1', 'mH2', 'mH3'].forEach(id => {
+        const inp = $(id), box = inp.parentNode, view = box.querySelector('.lf-view');
+        const show = () => { view.innerHTML = linkify(inp.value); box.classList.toggle('on', document.activeElement !== inp && !!firstLink(inp.value)); };
+        inp.addEventListener('focus', () => box.classList.remove('on')); inp.addEventListener('blur', show); show();
+      });
       ['mGoal', 'mH0', 'mH1', 'mH2', 'mH3'].forEach(id => $(id).addEventListener('input', pv));
       $('mGoal').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('mH0').value.trim()) { e.preventDefault(); $('mH0').focus(); } });
     }
@@ -1632,7 +1639,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 82;
+const APP_VERSION = 83;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
