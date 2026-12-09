@@ -691,7 +691,7 @@ function viewMap() {
       <p class="step-label">나의 지도는 이 휴대폰에 남아요. 설정에서 구글로 로그인하면 태블릿에서도 이어 가요.</p>`}</header>
     <section class="sk" style="transform:none" id="mapPreview">${mapPreview(g.goal, g.habits)}</section>
     <form class="sk" id="mapForm" style="transform:none;display:flex;flex-direction:column;gap:14px">
-      <h2 style="font-size:1.4rem">${map ? '지도 수정' : '내 지도 그리기'}</h2>
+      <h2 style="font-size:1.4rem">내 지도 그리기</h2>
       <div class="goal-row">
         <label class="goal-main"><span class="prompt" style="display:block;font-size:1.3rem">목표</span>
           <input class="field" id="mGoal" value="${esc(g.goal)}" placeholder="예: 12월 시험 합격하기" required enterkeyhint="next"></label>
@@ -701,7 +701,7 @@ function viewMap() {
       <div><span class="prompt" style="display:block;font-size:1.3rem">꾸준히 할 것</span>
         <div class="list-fields">${[0, 1, 2, 3].map(i => `<div class="habit-line"><input type="checkbox" class="box-check" id="mC${i}" ${map && ((map.checks[today()] || [])[i]) ? 'checked' : ''} aria-label="${i + 1}번 오늘 다 했어요"><b>${i + 1}</b><input class="field" id="mH${i}" value="${esc(g.habits[i] || '')}" placeholder="${['영어 단어 50개', '기출문제 1회', '오답 노트 정리', '(비워도 돼요)'][i]}" enterkeyhint="done"></div>`).join('')}</div>
         <p class="step-label" style="margin:6px 0 0">오늘 다 한 것은 앞 네모에 체크하세요. 못 한 건 비워 두면 한눈에 보여요. 어느 칸에서든 완료(엔터)를 누르면 저장돼요.</p></div>
-      <div class="actions">${map ? '<button type="button" class="btn ghost" id="cancelEdit">그만두기</button>' : '<span></span>'}<button class="btn primary" type="submit">${map ? '수정' : '나무 심기'}</button></div>
+      <div class="actions">${map ? '<button type="button" class="btn ghost" id="cancelEdit">그만두기</button>' : '<span></span>'}<button class="btn primary" type="submit">${map ? '저장' : '나무 심기'}</button></div>
     </form>`;
   }
   const t = today(), checks = map.checks[t] || map.habits.map(() => false);
@@ -724,7 +724,7 @@ function viewMap() {
       <form class="map-note" data-mnform="${i}"><input class="field" data-mn="${i}" value="${esc(((map.notes || {})[t] || [])[i] || '')}" placeholder="오늘 한 것 (예: 3단원, 문제 20개)" enterkeyhint="done" autocomplete="off"><button class="btn" type="submit">저장</button></form></div>`).join('')}
   </section>
   ${mapHistory()}
-  <div class="actions"><button type="button" class="btn ghost" id="editMap">지도 수정</button><button type="button" class="btn ghost" id="resetMap">${confirmDel === 'map' ? '정말 새로 시작할까요? 한 번 더 누르면 지워져요' : '새 나무 심기'}</button></div>`;
+  <div class="actions"><button type="button" class="btn ghost" id="editMap">내 지도 그리기</button><button type="button" class="btn ghost" id="resetMap">${confirmDel === 'map' ? '정말 새로 시작할까요? 한 번 더 누르면 지워져요' : '새 나무 심기'}</button></div>`;
 }
 
 function mapHistory() {
@@ -966,7 +966,7 @@ function afterRender(h) {
       const since = ($('mSince').value || today()).slice(0, 10);
       const tNow = today(); old[tNow] = rows.map(([, c]) => c);
       const oldAt = (map && map.checksAt) || {}; oldAt[tNow] = Date.now();
-      map = { goal: $('mGoal').value.trim(), habits, checks: old, checksAt: oldAt, notes: (map && map.notes) || {}, notesAt: (map && map.notesAt) || {}, since, id: (map && map.id) || 'm' + Date.now(), mod: Date.now() }; saveMap(); toast(was ? '지도를 수정했어요' : '나무를 심었어요'); route();
+      map = { goal: $('mGoal').value.trim(), habits, checks: old, checksAt: oldAt, notes: (map && map.notes) || {}, notesAt: (map && map.notesAt) || {}, since, id: (map && map.id) || 'm' + Date.now(), mod: Date.now() }; saveMap(); toast(was ? '저장했어요' : '나무를 심었어요'); route();
     };
     // 쓰는 대로 위 미리 보기에 바로 보여요
     if (f) [0, 1, 2, 3].forEach(i => $('mC' + i).onchange = () => {
@@ -1602,7 +1602,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 70;
+const APP_VERSION = 71;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
