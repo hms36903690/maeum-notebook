@@ -124,6 +124,9 @@ button.sk:hover, a.sk:hover { transform: rotate(0) translate(-1px,-2px); box-sha
 .habit-line { display: flex; gap: 10px; align-items: center; }
 .habit-line b { font-family: var(--font-hand); font-size: 1.2rem; width: 1em; flex: none; }
 .habit-line .field { flex: 1; min-width: 0; }
+.habit-link { flex: none; text-decoration: none; font-size: .95rem; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper, #fff); color: var(--ink); white-space: nowrap; }
+.habit-link:empty { display: none; }
+.map-hist a { color: inherit; word-break: break-all; }
 .forest-item { border-bottom: 1px dashed var(--shadow); padding: 6px 0; }
 .forest-head { width: 100%; border: 0; background: none; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 4px 0; color: var(--ink); }
 .map-item { border-bottom: 1px dashed var(--shadow); padding: 4px 0 10px; }
@@ -725,13 +728,18 @@ function viewMap() {
           <input class="field" type="date" id="mSince" value="${esc(g.since || today())}" max="${today()}"></label>
       </div>
       <div><span class="prompt" style="display:block;font-size:1.3rem">꾸준히 할 것 <small class="step-label" style="font-family:var(--font-body)">· ${prettyDate(today()).replace(/^\d+년 /, '')}</small></span>
-        <div class="list-fields">${[0, 1, 2, 3].map(i => `<div class="habit-line"><input type="checkbox" class="box-check" id="mC${i}" ${map && ((map.checks[today()] || [])[i]) ? 'checked' : ''} aria-label="${i + 1}번 오늘 다 했어요"><b>${i + 1}</b><input class="field" id="mH${i}" value="${esc(g.habits[i] || '')}" placeholder="${['영어 단어 50개', '기출문제 1회', '오답 노트 정리', '(비워도 돼요)'][i]}" enterkeyhint="done"></div>`).join('')}</div>
+        <div class="list-fields">${[0, 1, 2, 3].map(i => `<div class="habit-line"><input type="checkbox" class="box-check" id="mC${i}" ${map && ((map.checks[today()] || [])[i]) ? 'checked' : ''} aria-label="${i + 1}번 오늘 다 했어요"><b>${i + 1}</b><input class="field" id="mH${i}" value="${esc(g.habits[i] || '')}" placeholder="${['영어 단어 50개', '기출문제 1회', '오답 노트 정리', '(비워도 돼요)'][i]}" enterkeyhint="done"><a class="habit-link" id="mL${i}" target="_blank" rel="noopener" ${firstLink(g.habits[i]) ? `href="${esc(firstLink(g.habits[i]))}"` : ''}>${firstLink(g.habits[i]) ? '🔗 열기' : ''}</a></div>`).join('')}</div>
         <p class="step-label" style="margin:6px 0 0">오늘 다 한 것은 앞 네모에 체크하세요. 못 한 건 비워 두면 한눈에 보여요. 목표나 할 것을 고쳤으면 완료(엔터)나 저장을 눌러요.</p></div>
       <div class="actions"><span></span><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${map ? `<button type="button" class="btn ghost" id="resetMap">${confirmDel === 'map' ? '정말 지울까요? 한 번 더 누르면 지워져요' : '새 나무 심기'}</button>` : ''}${map ? `<button type="button" class="btn" id="doneMap">${confirmDel === 'done' ? '정말 완성할까요? 한 번 더 누르면 책장으로' : '🎉 완성'}</button>` : ''}<button class="btn primary" type="submit">${map ? '저장' : '나무 심기'}</button></span></div>
     </form>
     ${map ? mapHistory() : ''}`;
 }
 
+// 글 속 링크 찾기 (http로 시작하거나 www.로 시작하는 주소)
+const URL_RE = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/i;
+const linkHref = u => /^https?:/i.test(u) ? u : 'https://' + u;
+function firstLink(t) { const m = String(t || '').match(URL_RE); return m ? linkHref(m[1].replace(/[),.]+$/, '')) : ''; }
+function linkify(t) { return esc(t).replace(/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi, u => `<a href="${linkHref(u).replace(/&amp;/g, '&').replace(/"/g, '%22')}" target="_blank" rel="noopener">${u}</a>`); }
 function mapHistory() {
   const days = Object.keys(map.notes || {}).filter(d => (map.notes[d] || []).some(x => (x || '').trim())).sort().reverse().slice(0, 14);
   // ✓ 다 함 · '덜 함'은 적었지만 체크하지 않은 날
@@ -739,7 +747,7 @@ function mapHistory() {
   return `<section class="sk" style="transform:none;display:flex;flex-direction:column;gap:8px">
     <h2 style="font-size:1.3rem">지난 기록</h2>
     ${days.map(d => `<div class="map-hist"><span class="step-label">${prettyDate(d).replace(/^\d+년 /, '')}</span>
-      <ul>${map.notes[d].map((x, i) => (x || '').trim() ? `<li>${((map.checks[d] || [])[i]) ? '<span class="hist-ok">✓</span>' : '<span class="hist-part">덜 함</span>'} <b>${esc(map.habits[i] || (i + 1) + '번')}</b> ${esc(x)}</li>` : '').join('')}</ul></div>`).join('')}
+      <ul>${map.notes[d].map((x, i) => (x || '').trim() ? `<li>${((map.checks[d] || [])[i]) ? '<span class="hist-ok">✓</span>' : '<span class="hist-part">덜 함</span>'} <b>${linkify(map.habits[i] || (i + 1) + '번')}</b> ${linkify(x)}</li>` : '').join('')}</ul></div>`).join('')}
   </section>`;
 }
 
@@ -984,6 +992,8 @@ function afterRender(h) {
     });
     if (f) {
       const pv = () => { $('mapPreview').innerHTML = mapPreview($('mGoal').value, [0, 1, 2, 3].map(i => $('mH' + i).value)); };
+      const lk = i => { const u = firstLink($('mH' + i).value), a = $('mL' + i); if (u) { a.href = u; a.textContent = '🔗 열기'; } else { a.removeAttribute('href'); a.textContent = ''; } };
+      [0, 1, 2, 3].forEach(i => $('mH' + i).addEventListener('input', () => lk(i)));
       ['mGoal', 'mH0', 'mH1', 'mH2', 'mH3'].forEach(id => $(id).addEventListener('input', pv));
       $('mGoal').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('mH0').value.trim()) { e.preventDefault(); $('mH0').focus(); } });
     }
@@ -1619,7 +1629,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 79;
+const APP_VERSION = 80;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
