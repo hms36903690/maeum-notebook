@@ -736,7 +736,7 @@ function viewMap() {
       <div><span class="prompt" style="display:block;font-size:1.3rem">꾸준히 할 것 <small class="step-label" style="font-family:var(--font-body)">· ${prettyDate(today()).replace(/^\d+년 /, '')}</small></span>
         <div class="list-fields">${[0, 1, 2, 3].map(i => `<div class="habit-line"><input type="checkbox" class="box-check" id="mC${i}" ${map && ((map.checks[today()] || [])[i]) ? 'checked' : ''} aria-label="${i + 1}번 오늘 다 했어요"><b>${i + 1}</b><input class="field" id="mH${i}" value="${esc(g.habits[i] || '')}" placeholder="${['영어 단어 50개', '기출문제 1회', '오답 노트 정리', '(비워도 돼요)'][i]}" enterkeyhint="done"></div>`).join('')}</div>
         <p class="step-label" style="margin:6px 0 0">오늘 다 한 것은 앞 네모에 체크하세요. 못 한 건 비워 두면 한눈에 보여요. 목표나 할 것을 고쳤으면 완료(엔터)나 저장을 눌러요.</p></div>
-      <div class="actions"><span></span><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${map ? `<button type="button" class="btn" id="doneMap">${confirmDel === 'done' ? '정말 완성할까요? 한 번 더 누르면 책장으로' : '🎉 완성'}</button>` : ''}<button class="btn primary" type="submit">${map ? '저장' : '나무 심기'}</button></span></div>
+      <div class="actions"><span></span><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${map ? `<button type="button" class="btn ghost" id="resetMap">${confirmDel === 'map' ? '정말 지울까요? 한 번 더 누르면 지워져요' : '새 나무 심기'}</button>` : ''}${map ? `<button type="button" class="btn" id="doneMap">${confirmDel === 'done' ? '정말 완성할까요? 한 번 더 누르면 책장으로' : '🎉 완성'}</button>` : ''}<button class="btn primary" type="submit">${map ? '저장' : '나무 심기'}</button></span></div>
     </form>
     ${map ? mapHistory() : ''}
     ${forestView()}`;
@@ -1033,6 +1033,9 @@ function afterRender(h) {
       if (confirmDel !== 'forest:' + id) { confirmDel = 'forest:' + id; return route(); }
       store.set('forest', forestAll().filter(t => t.id !== id)); tomb(id); confirmDel = null; forestOpen = null; toast('지웠어요'); route();
     });
+    if ($('resetMap')) $('resetMap').onclick = () => {
+      if (confirmDel === 'map') { tomb('map:' + (map.id || 'm0')); map = null; store.del('map'); confirmDel = null; toast('지도를 비웠어요 · 새 나무를 심어요'); } else confirmDel = 'map'; route();
+    };
   }
   if (h === 'together') {
     document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { postCat = b.dataset.cat; addingCat = false; confirmDel = null; route(); });
@@ -1637,7 +1640,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 77;
+const APP_VERSION = 78;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
