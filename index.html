@@ -112,9 +112,18 @@ button.sk:hover, a.sk:hover { transform: rotate(0) translate(-1px,-2px); box-sha
 .goal-main { flex: 1 1 auto; min-width: 0; }
 .goal-date { flex: 0 0 9.5em; }
 .goal-date .field { width: 100%; font-size: .95rem; }
+.box-check { appearance: none; -webkit-appearance: none; flex: none; margin: 0; cursor: pointer; width: 26px; height: 26px; border: 2px solid var(--line); background: var(--card); border-radius: 4px 6px 3px 5px / 5px 3px 6px 4px; box-shadow: 1px 2px 0 var(--shadow); display: inline-grid; place-content: center; }
+.box-check::after { content: ""; width: 12px; height: 7px; border-left: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(-45deg) translate(1px, -2px) scale(0); transition: transform .12s; }
+.box-check:checked { background: var(--leaf-pale); }
+.box-check:checked::after { transform: rotate(-45deg) translate(1px, -2px) scale(1); }
+.box-check:focus-visible { outline: 2px dashed var(--ink); outline-offset: 2px; }
+.map-head { cursor: pointer; }
+.map-head .box-check { width: 26px; height: 26px; }
+.hist-ok { color: var(--leaf-2); font-weight: 700; }
+.hist-part { font-size: .78rem; color: var(--ink-soft); border: 1px solid var(--shadow); border-radius: 8px; padding: 0 6px; }
 .map-item { border-bottom: 1px dashed var(--shadow); padding: 4px 0 10px; }
 .map-no { font-family: var(--font-hand); font-size: 1.15rem; margin-right: 4px; }
-.map-note { display: flex; gap: 8px; align-items: center; }
+.map-note { display: flex; gap: 8px; align-items: center; padding-left: 38px; }
 .map-note .field { flex: 1; min-width: 0; font-size: .95rem; }
 .map-note .btn { padding: 4px 14px; flex: none; }
 .map-hist ul { margin: 2px 0 6px; padding-left: 1.2em; }
@@ -700,7 +709,7 @@ function viewMap() {
   return `
   <button type="button" class="back" data-go="home">← 목록으로</button>
   <header style="display:flex;flex-direction:column;gap:6px"><h1>나의 지도</h1>
-    <p class="lead">한 날 하나씩 “오늘 했어요”를 누르면 그 가지에 잎이 돋아요.</p></header>
+    <p class="lead">다 한 날은 앞 네모에 체크하면 그 가지에 잎이 돋아요. 덜 했어도 한 만큼 적어 두세요.</p></header>
   <section class="sk" style="transform:none">
     <p class="map-eyebrow">${prettyDate(since)}부터 · ${days}일째 · 잎 ${leaves}장</p>
     <p class="map-goal">${esc(map.goal)}</p>
@@ -708,8 +717,7 @@ function viewMap() {
   </section>
   <section class="sk" style="transform:none">
     <div class="row"><h2 style="font-size:1.4rem">오늘</h2><span class="meta">${prettyDate(t)}</span></div>
-    ${map.habits.map((h, i) => `<div class="map-item"><div class="habit" style="border:0;padding-bottom:4px"><span><b class="map-no">${i + 1}</b> ${esc(h)} <span class="cnt">· ${counts[i]}번</span></span>
-      <button type="button" class="do-btn ${checks[i] ? 'on' : ''}" data-hb="${i}" aria-pressed="${!!checks[i]}">${checks[i] ? '했어요 ✓' : '오늘 했어요'}</button></div>
+    ${map.habits.map((h, i) => `<div class="map-item"><label class="habit map-head" style="border:0;padding-bottom:4px"><input type="checkbox" class="box-check" data-hb="${i}" ${checks[i] ? 'checked' : ''} aria-label="${esc(h)} 다 했어요"><span style="${checks[i] ? 'text-decoration:line-through;color:var(--ink-soft)' : ''}"><b class="map-no">${i + 1}</b> ${esc(h)} <span class="cnt">· ${counts[i]}번</span></span></label>
       <form class="map-note" data-mnform="${i}"><input class="field" data-mn="${i}" value="${esc(((map.notes || {})[t] || [])[i] || '')}" placeholder="오늘 한 것 (예: 3단원, 문제 20개)" enterkeyhint="done" autocomplete="off"><button class="btn" type="submit">저장</button></form></div>`).join('')}
   </section>
   ${mapHistory()}
@@ -718,11 +726,12 @@ function viewMap() {
 
 function mapHistory() {
   const days = Object.keys(map.notes || {}).filter(d => (map.notes[d] || []).some(x => (x || '').trim())).sort().reverse().slice(0, 14);
+  // ✓ 다 함 · '덜 함'은 적었지만 체크하지 않은 날
   if (!days.length) return '';
   return `<section class="sk" style="transform:none;display:flex;flex-direction:column;gap:8px">
     <h2 style="font-size:1.3rem">지난 기록</h2>
     ${days.map(d => `<div class="map-hist"><span class="step-label">${prettyDate(d).replace(/^\d+년 /, '')}</span>
-      <ul>${map.notes[d].map((x, i) => (x || '').trim() ? `<li><b>${esc(map.habits[i] || (i + 1) + '번')}</b> ${esc(x)}</li>` : '').join('')}</ul></div>`).join('')}
+      <ul>${map.notes[d].map((x, i) => (x || '').trim() ? `<li>${((map.checks[d] || [])[i]) ? '<span class="hist-ok">✓</span>' : '<span class="hist-part">덜 함</span>'} <b>${esc(map.habits[i] || (i + 1) + '번')}</b> ${esc(x)}</li>` : '').join('')}</ul></div>`).join('')}
   </section>`;
 }
 
@@ -964,13 +973,12 @@ function afterRender(h) {
       const i = +fm.dataset.mnform, v = fm.querySelector('[data-mn]').value.trim(), t = today();
       map.notes = map.notes || {}; map.notesAt = map.notesAt || {};
       const arr = (map.notes[t] || map.habits.map(() => '')).slice(); arr[i] = v; map.notes[t] = arr; map.notesAt[t] = Date.now();
-      if (v) { map.checks[t] = map.checks[t] || map.habits.map(() => false); if (!map.checks[t][i]) { map.checks[t][i] = true; map.checksAt = map.checksAt || {}; map.checksAt[t] = Date.now(); toast('저장했어요 · 잎이 하나 돋았어요'); } else toast('저장했어요'); }
-      else toast('지웠어요');
+      toast(v ? '저장했어요' + (((map.checks[t] || [])[i]) ? '' : ' · 다 했으면 앞 네모에 체크하세요') : '지웠어요');
       saveMap(); route();
     });
-    document.querySelectorAll('[data-hb]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-hb]').forEach(b => b.onchange = () => {
       const t = today(), i = +b.dataset.hb; map.checks[t] = map.checks[t] || map.habits.map(() => false);
-      map.checks[t][i] = !map.checks[t][i]; map.checksAt = map.checksAt || {}; map.checksAt[t] = Date.now(); saveMap();
+      map.checks[t][i] = b.checked; map.checksAt = map.checksAt || {}; map.checksAt[t] = Date.now(); saveMap();
       if (map.checks[t][i]) toast('잎이 하나 돋았어요'); route();
     });
     if ($('cancelEdit')) $('cancelEdit').onclick = () => route();
@@ -1581,7 +1589,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 68;
+const APP_VERSION = 69;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
