@@ -690,6 +690,18 @@ function mapPreview(goal, habits) {
 }
 // 나의 지도: 나무 그림 아래에 '내 지도 그리기'가 늘 펼쳐져 있어요
 let achieving = false, forestOpen = null;
+function treeToEntry(t) {
+  const fmt = d => d ? d.replace(/-/g, '. ') + '.' : '';
+  return { id: 'e' + Date.now(), ex: 'tree', title: '다 키운 나무 · ' + t.goal, date: t.end, at: Date.now(), treeId: t.id,
+    tree: { habits: t.habits, counts: t.counts },
+    steps: [
+      { p: '목표', t: 'text', a: t.goal },
+      { p: '기간', t: 'text', a: `${fmt(t.since)} ~ ${fmt(t.end)} · ${t.days}일 · 잎 ${t.leaves}장` },
+      { p: '꾸준히 할 것', t: 'list', a: t.habits.map((h, i) => `${h} · ${t.counts[i] || 0}번`) }
+    ] };
+}
+function treeInShelf(id) { return entries.some(e => e.treeId === id); }
+function saveTreeToShelf(t) { if (treeInShelf(t.id)) return false; entries.unshift(treeToEntry(t)); saveEntries(); return true; }
 function forestAll() { return store.get('forest', []); }
 function forestView() {
   const f = forestAll(); if (!f.length) return '';
@@ -701,7 +713,7 @@ function forestView() {
         <span class="card-title" style="font-size:1.05rem">${esc(t.goal)}</span>
         <span class="step-label">${fmt(t.since)} ~ ${fmt(t.end)} · ${t.days}일 · 잎 ${t.leaves}장</span></button>
       ${forestOpen === t.id ? `<div>${treeSVG(t.habits, t.counts)}
-        <div class="actions"><span></span><button type="button" class="btn ghost" data-forestdel="${t.id}">${confirmDel === 'forest:' + t.id ? '정말 지울까요? 한 번 더' : '이 나무 지우기'}</button></div></div>` : ''}
+        <div class="actions">${treeInShelf(t.id) ? '<span class="step-label">📚 책장에 저장돼 있어요</span>' : `<button type="button" class="btn" data-forestshelf="${t.id}">📚 책장에 저장</button>`}<button type="button" class="btn ghost" data-forestdel="${t.id}">${confirmDel === 'forest:' + t.id ? '정말 지울까요? 한 번 더' : '이 나무 지우기'}</button></div></div>` : ''}
     </div>`).join('')}
   </section>`;
 }
@@ -907,6 +919,7 @@ function viewEntry(id) {
   return `
   <button type="button" class="back" data-go="shelf">← 책장으로</button>
   <header style="display:flex;flex-direction:column;gap:6px"><h1 style="font-size:2rem">${esc(e.title)}</h1><p class="lead">${prettyDate(e.date)}${e.sample ? ' · 예시' : ''}</p></header>
+  ${e.tree ? `<section class="sk" style="transform:none">${treeSVG(e.tree.habits, e.tree.counts)}</section>` : ''}
   <article class="sk entry-body" style="transform:none">${e.steps.map(s => `<div><h4>${esc(s.p)}</h4>${renderAnswer(s)}</div>`).join('')}</article>
   ${e.sample ? '' : `<div class="actions"><div class="tools"><button type="button" class="btn primary" id="editE">수정</button><button type="button" class="btn" id="pdfE">PDF로 저장</button><button type="button" class="btn ghost" id="copyE">글로 복사</button></div><button type="button" class="btn ghost" id="delE">${confirmDel === e.id ? '정말 지울까요? 한 번 더 누르세요' : '이 기록 지우기'}</button></div>`}`;
 }
@@ -1014,10 +1027,15 @@ function afterRender(h) {
       const tree = { id: 'f' + Date.now(), goal: map.goal, habits: map.habits.slice(), counts, leaves: counts.reduce((x, y) => x + y, 0), since, end,
         days: Math.round((new Date(end) - new Date(since)) / 864e5) + 1, notes: map.notes || {}, at: Date.now() };
       store.set('forest', [tree, ...forestAll()]);
+      saveTreeToShelf(tree);
       tomb('map:' + (map.id || 'm0')); map = null; store.del('map'); achieving = false; forestOpen = tree.id;
-      toast('🎉 축하해요! 다 키운 나무에 보관했어요'); route();
+      toast('🎉 축하해요! 다 키운 나무와 책장에 저장했어요'); route();
     };
     document.querySelectorAll('[data-forest]').forEach(b => b.onclick = () => { forestOpen = forestOpen === b.dataset.forest ? null : b.dataset.forest; confirmDel = null; route(); });
+    document.querySelectorAll('[data-forestshelf]').forEach(b => b.onclick = () => {
+      const t = forestAll().find(x => x.id === b.dataset.forestshelf); if (!t) return;
+      toast(saveTreeToShelf(t) ? '📚 책장에 저장했어요' : '이미 책장에 있어요'); route();
+    });
     document.querySelectorAll('[data-forestdel]').forEach(b => b.onclick = () => {
       const id = b.dataset.forestdel;
       if (confirmDel !== 'forest:' + id) { confirmDel = 'forest:' + id; return route(); }
@@ -1631,7 +1649,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 74;
+const APP_VERSION = 75;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
