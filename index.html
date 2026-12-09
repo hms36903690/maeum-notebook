@@ -722,7 +722,7 @@ function viewMap() {
     <form class="sk" id="mapForm" style="transform:none;display:flex;flex-direction:column;gap:14px">
       <h2 style="font-size:1.4rem">내 지도 그리기</h2>
       <div class="goal-row">
-        <label class="goal-main"><span class="prompt" style="display:block;font-size:1.3rem">목표</span>
+        <label class="goal-main"><span class="prompt" style="display:flex;align-items:center;gap:8px;font-size:1.3rem">목표 <a class="habit-link" style="font-size:.85rem;padding:2px 10px" id="mGL" target="_blank" rel="noopener" ${firstLink(g.goal) ? `href="${esc(firstLink(g.goal))}"` : ''}>${firstLink(g.goal) ? '🔗 열기' : ''}</a></span>
           <input class="field" id="mGoal" value="${esc(g.goal)}" placeholder="예: 12월 시험 합격하기" required enterkeyhint="next"></label>
         <label class="goal-date"><span class="prompt" style="display:block;font-size:1.3rem">시작한 날</span>
           <input class="field" type="date" id="mSince" value="${esc(g.since || today())}" max="${today()}"></label>
@@ -992,8 +992,9 @@ function afterRender(h) {
     });
     if (f) {
       const pv = () => { $('mapPreview').innerHTML = mapPreview($('mGoal').value, [0, 1, 2, 3].map(i => $('mH' + i).value)); };
-      const lk = i => { const u = firstLink($('mH' + i).value), a = $('mL' + i); if (u) { a.href = u; a.textContent = '🔗 열기'; } else { a.removeAttribute('href'); a.textContent = ''; } };
-      [0, 1, 2, 3].forEach(i => $('mH' + i).addEventListener('input', () => lk(i)));
+      const lk = (inp, a) => { const u = firstLink($(inp).value), el = $(a); if (u) { el.href = u; el.textContent = '🔗 열기'; } else { el.removeAttribute('href'); el.textContent = ''; } };
+      [0, 1, 2, 3].forEach(i => $('mH' + i).addEventListener('input', () => lk('mH' + i, 'mL' + i)));
+      $('mGoal').addEventListener('input', () => lk('mGoal', 'mGL'));
       ['mGoal', 'mH0', 'mH1', 'mH2', 'mH3'].forEach(id => $(id).addEventListener('input', pv));
       $('mGoal').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('mH0').value.trim()) { e.preventDefault(); $('mH0').focus(); } });
     }
@@ -1629,7 +1630,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 80;
+const APP_VERSION = 81;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
