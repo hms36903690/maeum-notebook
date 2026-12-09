@@ -712,16 +712,11 @@ function viewMap() {
   return `
   <button type="button" class="back" data-go="home">← 목록으로</button>
   <header style="display:flex;flex-direction:column;gap:6px"><h1>나의 지도</h1>
-    <p class="lead">다 한 날은 앞 네모에 체크하면 그 가지에 잎이 돋아요. 덜 했어도 한 만큼 적어 두세요.</p></header>
+    <p class="lead">아래 <b>내 지도 그리기</b>에서 꾸준히 할 것 앞 네모에 체크하면 그 가지에 잎이 돋아요.</p></header>
   <section class="sk" style="transform:none">
     <p class="map-eyebrow">${prettyDate(since)}부터 · ${days}일째 · 잎 ${leaves}장</p>
     <p class="map-goal">${esc(map.goal)}</p>
     ${treeSVG(map.habits, counts)}
-  </section>
-  <section class="sk" style="transform:none">
-    <div class="row"><h2 style="font-size:1.4rem">오늘</h2><span class="meta">${prettyDate(t)}</span></div>
-    ${map.habits.map((h, i) => `<div class="map-item"><label class="habit map-head" style="border:0;padding-bottom:4px"><input type="checkbox" class="box-check" data-hb="${i}" ${checks[i] ? 'checked' : ''} aria-label="${esc(h)} 다 했어요"><span style="${checks[i] ? 'text-decoration:line-through;color:var(--ink-soft)' : ''}"><b class="map-no">${i + 1}</b> ${esc(h)} <span class="cnt">· ${counts[i]}번</span></span></label>
-      <form class="map-note" data-mnform="${i}"><input class="field" data-mn="${i}" value="${esc(((map.notes || {})[t] || [])[i] || '')}" placeholder="오늘 한 것 (예: 3단원, 문제 20개)" enterkeyhint="done" autocomplete="off"><button class="btn" type="submit">저장</button></form></div>`).join('')}
   </section>
   ${mapHistory()}
   <div class="actions"><button type="button" class="btn ghost" id="editMap">내 지도 그리기</button><button type="button" class="btn ghost" id="resetMap">${confirmDel === 'map' ? '정말 새로 시작할까요? 한 번 더 누르면 지워져요' : '새 나무 심기'}</button></div>`;
@@ -1602,7 +1597,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 71;
+const APP_VERSION = 72;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
