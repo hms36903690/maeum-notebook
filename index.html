@@ -124,6 +124,8 @@ button.sk:hover, a.sk:hover { transform: rotate(0) translate(-1px,-2px); box-sha
 .habit-line { display: flex; gap: 10px; align-items: center; }
 .habit-line b { font-family: var(--font-hand); font-size: 1.2rem; width: 1em; flex: none; }
 .habit-line .field { flex: 1; min-width: 0; }
+.habit-del { flex: none; border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: 1rem; padding: 6px 8px; cursor: pointer; white-space: nowrap; }
+.habit-del.ask { color: #b3412f; font-size: .85rem; border: 1.5px solid #b3412f; border-radius: 10px; padding: 4px 8px; }
 .lf { position: relative; flex: 1; min-width: 0; display: block; }
 .lf .field { width: 100%; }
 .lf .lf-view { position: absolute; inset: 0; pointer-events: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background-image: none; display: none; resize: none; }
@@ -718,7 +720,7 @@ function moveForestToShelf() {
 // 꾸준히 할 것 한 줄 (칸 더하기로 늘어나요)
 const habitIdx = () => [...document.querySelectorAll('#mapForm .habit-line')].map((_, i) => i);
 function habitRow(i, g) {
-  return `<div class="habit-line"><input type="checkbox" class="box-check" id="mC${i}" ${map && ((map.checks[today()] || [])[i]) ? 'checked' : ''} aria-label="${i + 1}번 오늘 다 했어요"><b>${i + 1}</b><span class="lf"><input class="field" id="mH${i}" value="${esc(g.habits[i] || '')}" placeholder="${['영어 단어 50개', '기출문제 1회', '오답 노트 정리'][i] || '(비워도 돼요)'}" enterkeyhint="done"><span class="field lf-view">${linkify(g.habits[i] || '')}</span></span></div>`;
+  return `<div class="habit-line" data-orig="${map && i < map.habits.length ? i : -1}"><input type="checkbox" class="box-check" id="mC${i}" ${map && ((map.checks[today()] || [])[i]) ? 'checked' : ''} aria-label="${i + 1}번 오늘 다 했어요"><b>${i + 1}</b><span class="lf"><input class="field" id="mH${i}" value="${esc(g.habits[i] || '')}" placeholder="${['영어 단어 50개', '기출문제 1회', '오답 노트 정리'][i] || '(비워도 돼요)'}" enterkeyhint="done"><span class="field lf-view">${linkify(g.habits[i] || '')}</span></span><button type="button" class="habit-del" aria-label="${i + 1}번 칸 지우기">✕</button></div>`;
 }
 function viewMap() {
   const g = map || { goal: '', habits: ['', '', '', ''] };
@@ -982,18 +984,24 @@ function afterRender(h) {
   if (h.startsWith('ex-') && run && run.done) { /* 완료 화면: 다음 진입 시 새로 시작 */ const r = run; setTimeout(() => { if (run === r) run = null; }, 0); }
   if (h === 'map') {
     const f = $('mapForm');
-    if (f) f.onsubmit = ev => {
-      ev.preventDefault();
-      const rows = habitIdx().map(i => [$('mH' + i).value.trim(), $('mC' + i).checked]).filter(([h]) => h);
-      const habits = rows.map(([h]) => h);
-      if (!habits.length) { toast('꾸준히 할 것을 하나 이상 적어 주세요'); return; }
-      const old = map && map.checks || {};
-      const was = !!map;
+    const saveForm = msg => {
+      const rows = [...f.querySelectorAll('.habit-line')].map(line => ({ orig: map ? +line.dataset.orig : -1, h: line.querySelector('.lf input').value.trim(), c: line.querySelector('.box-check').checked })).filter(r => r.h);
+      const habits = rows.map(r => r.h);
+      if (!habits.length) { toast('꾸준히 할 것을 하나 이상 적어 주세요'); return false; }
+      const was = !!map, now = Date.now(), tNow = today();
+      const checks = (map && map.checks) || {}, checksAt = (map && map.checksAt) || {};
+      const notes = (map && map.notes) || {}, notesAt = (map && map.notesAt) || {};
+      // 칸을 지우거나 비웠으면 지난날 체크·메모도 같은 칸끼리 맞춰요
+      if (map && (rows.length !== map.habits.length || rows.some((r, k) => r.orig !== k))) {
+        Object.keys(checks).forEach(d => { const arr = checks[d] || []; checks[d] = rows.map(r => r.orig >= 0 ? !!arr[r.orig] : false); checksAt[d] = now; });
+        Object.keys(notes).forEach(d => { const arr = notes[d] || []; notes[d] = rows.map(r => r.orig >= 0 ? (arr[r.orig] || '') : ''); notesAt[d] = now; });
+      }
+      checks[tNow] = rows.map(r => r.c); checksAt[tNow] = now;
       const since = ($('mSince').value || today()).slice(0, 10);
-      const tNow = today(); old[tNow] = rows.map(([, c]) => c);
-      const oldAt = (map && map.checksAt) || {}; oldAt[tNow] = Date.now();
-      map = { goal: $('mGoal').value.trim(), habits, checks: old, checksAt: oldAt, notes: (map && map.notes) || {}, notesAt: (map && map.notesAt) || {}, since, id: (map && map.id) || 'm' + Date.now(), mod: Date.now() }; saveMap(); toast(was ? '저장했어요' : '나무를 심었어요'); route();
+      map = { goal: $('mGoal').value.trim(), habits, checks, checksAt, notes, notesAt, since, id: (map && map.id) || 'm' + now, mod: now };
+      saveMap(); toast(msg || (was ? '저장했어요' : '나무를 심었어요')); route(); return true;
     };
+    if (f) f.onsubmit = ev => { ev.preventDefault(); saveForm(); };
     // 쓰는 대로 위 미리 보기에 바로 보여요
     if (f) {
       const pv = () => { $('mapPreview').innerHTML = mapPreview($('mGoal').value, habitIdx().map(i => $('mH' + i).value)); };
@@ -1013,6 +1021,19 @@ function afterRender(h) {
           toast($('mC' + i).checked ? '체크했어요 · 잎이 하나 돋았어요' : '체크를 풀었어요'); pv();
         };
       };
+      // ✕: 글이 있으면 한 번 더 눌러 확인, 심은 나무면 바로 저장
+      const delRow = btn => {
+        const line = btn.closest('.habit-line'), has = line.querySelector('.lf input').value.trim();
+        if (has && !btn.classList.contains('ask')) { btn.classList.add('ask'); btn.textContent = '지울까요?'; return; }
+        line.remove();
+        if (map && +line.dataset.orig >= 0) { if (!saveForm('칸을 지웠어요')) route(); return; }
+        [...f.querySelectorAll('.habit-line')].forEach((l, k) => {   // 번호 다시 매기기
+          l.querySelector('b').textContent = k + 1; l.querySelector('.box-check').id = 'mC' + k; l.querySelector('.lf input').id = 'mH' + k;
+        });
+        pv(); toast('칸을 지웠어요');
+      };
+      f.addEventListener('click', e => { const b = e.target.closest('.habit-del'); if (b) delRow(b); });
+      f.addEventListener('focusout', e => { const b = e.target.closest && e.target.closest('.habit-del'); if (b && b.classList.contains('ask')) { b.classList.remove('ask'); b.textContent = '✕'; } });
       linkBox('mGoal'); habitIdx().forEach(wire);
       $('addHabit').onclick = () => {
         const i = habitIdx().length, g = map || { habits: [] };
@@ -1653,7 +1674,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 84;
+const APP_VERSION = 85;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
