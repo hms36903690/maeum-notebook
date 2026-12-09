@@ -468,6 +468,7 @@ function toast(msg) {
 // ---------- 라우팅 ----------
 const TABS = [['home', '대화하기'], ['together', '하루 한 줄'], ['calendar', '일정'], ['shelf', '책장'], ['settings', '설정']];
 function route() {
+  moveForestToShelf();
   const h = (location.hash || '#home').slice(1);
   const app = document.getElementById('app');
   document.querySelector('nav.tabs').hidden = !OPEN;
@@ -689,10 +690,9 @@ function mapPreview(goal, habits) {
   return `<p class="map-eyebrow">${eyebrow}</p><p class="map-goal">${esc(goal || '(목표를 적어 주세요)')}</p>${treeSVG(hs.length ? hs : ['(꾸준히 할 것)'], hs.length ? hs.map((_, i) => counts[i] || 0) : [0])}`;
 }
 // 나의 지도: 나무 그림 아래에 '내 지도 그리기'가 늘 펼쳐져 있어요
-let forestOpen = null;
 function treeToEntry(t) {
   const fmt = d => d ? d.replace(/-/g, '. ') + '.' : '';
-  return { id: 'e' + Date.now(), ex: 'tree', title: '다 키운 나무 · ' + t.goal, date: t.end, at: Date.now(), treeId: t.id,
+  return { id: 'e' + Date.now() + '-' + t.id, ex: 'tree', title: '다 키운 나무 · ' + t.goal, date: t.end, at: Date.now(), treeId: t.id,
     tree: { habits: t.habits, counts: t.counts },
     steps: [
       { p: '목표', t: 'text', a: t.goal },
@@ -703,19 +703,10 @@ function treeToEntry(t) {
 function treeInShelf(id) { return entries.some(e => e.treeId === id); }
 function saveTreeToShelf(t) { if (treeInShelf(t.id)) return false; entries.unshift(treeToEntry(t)); saveEntries(); return true; }
 function forestAll() { return store.get('forest', []); }
-function forestView() {
-  const f = forestAll(); if (!f.length) return '';
-  const fmt = d => d ? d.replace(/-/g, '. ') + '.' : '';
-  return `<section class="sk" style="transform:none;display:flex;flex-direction:column;gap:6px">
-    <h2 style="font-size:1.4rem">🌳 다 키운 나무 <span class="meta">${f.length}그루</span></h2>
-    ${f.map(t => `<div class="forest-item">
-      <button type="button" class="forest-head" data-forest="${t.id}">
-        <span class="card-title" style="font-size:1.05rem">${esc(t.goal)}</span>
-        <span class="step-label">${fmt(t.since)} ~ ${fmt(t.end)} · ${t.days}일 · 잎 ${t.leaves}장</span></button>
-      ${forestOpen === t.id ? `<div>${treeSVG(t.habits, t.counts)}
-        <div class="actions">${treeInShelf(t.id) ? '<span class="step-label">📚 책장에 저장돼 있어요</span>' : `<button type="button" class="btn" data-forestshelf="${t.id}">📚 책장에 저장</button>`}<button type="button" class="btn ghost" data-forestdel="${t.id}">${confirmDel === 'forest:' + t.id ? '정말 지울까요? 한 번 더' : '이 나무 지우기'}</button></div></div>` : ''}
-    </div>`).join('')}
-  </section>`;
+// 예전에 '다 키운 나무'에 보관한 나무는 책장으로 옮기고 지도 밑 목록은 비워요
+function moveForestToShelf() {
+  const f = forestAll(); if (!f.length) return;
+  f.forEach(t => { saveTreeToShelf(t); tomb(t.id); }); store.set('forest', []);
 }
 function viewMap() {
   const g = map || { goal: '', habits: ['', '', '', ''] };
@@ -738,8 +729,7 @@ function viewMap() {
         <p class="step-label" style="margin:6px 0 0">오늘 다 한 것은 앞 네모에 체크하세요. 못 한 건 비워 두면 한눈에 보여요. 목표나 할 것을 고쳤으면 완료(엔터)나 저장을 눌러요.</p></div>
       <div class="actions"><span></span><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${map ? `<button type="button" class="btn ghost" id="resetMap">${confirmDel === 'map' ? '정말 지울까요? 한 번 더 누르면 지워져요' : '새 나무 심기'}</button>` : ''}${map ? `<button type="button" class="btn" id="doneMap">${confirmDel === 'done' ? '정말 완성할까요? 한 번 더 누르면 책장으로' : '🎉 완성'}</button>` : ''}<button class="btn primary" type="submit">${map ? '저장' : '나무 심기'}</button></span></div>
     </form>
-    ${map ? mapHistory() : ''}
-    ${forestView()}`;
+    ${map ? mapHistory() : ''}`;
 }
 
 function mapHistory() {
@@ -1017,22 +1007,11 @@ function afterRender(h) {
       const counts = habitCounts(map);
       const tree = { id: 'f' + Date.now(), goal: map.goal, habits: map.habits.slice(), counts, leaves: counts.reduce((x, y) => x + y, 0), since: since > end ? end : since, end,
         days: Math.round((new Date(end) - new Date(since > end ? end : since)) / 864e5) + 1, notes: map.notes || {}, at: Date.now() };
-      store.set('forest', [tree, ...forestAll()]);
       saveTreeToShelf(tree);
       const e = entries.find(x => x.treeId === tree.id);
       tomb('map:' + (map.id || 'm0')); map = null; store.del('map');
       toast('🎉 축하해요! 책장에 저장했어요'); location.hash = e ? 'entry-' + e.id : 'shelf';
     };
-    document.querySelectorAll('[data-forest]').forEach(b => b.onclick = () => { forestOpen = forestOpen === b.dataset.forest ? null : b.dataset.forest; confirmDel = null; route(); });
-    document.querySelectorAll('[data-forestshelf]').forEach(b => b.onclick = () => {
-      const t = forestAll().find(x => x.id === b.dataset.forestshelf); if (!t) return;
-      toast(saveTreeToShelf(t) ? '📚 책장에 저장했어요' : '이미 책장에 있어요'); route();
-    });
-    document.querySelectorAll('[data-forestdel]').forEach(b => b.onclick = () => {
-      const id = b.dataset.forestdel;
-      if (confirmDel !== 'forest:' + id) { confirmDel = 'forest:' + id; return route(); }
-      store.set('forest', forestAll().filter(t => t.id !== id)); tomb(id); confirmDel = null; forestOpen = null; toast('지웠어요'); route();
-    });
     if ($('resetMap')) $('resetMap').onclick = () => {
       if (confirmDel === 'map') { tomb('map:' + (map.id || 'm0')); map = null; store.del('map'); confirmDel = null; toast('지도를 비웠어요 · 새 나무를 심어요'); } else confirmDel = 'map'; route();
     };
@@ -1640,7 +1619,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 78;
+const APP_VERSION = 79;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
