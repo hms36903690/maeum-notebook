@@ -125,6 +125,9 @@ button.sk:hover, a.sk:hover { transform: rotate(0) translate(-1px,-2px); box-sha
 .habit-line b { font-family: var(--font-hand); font-size: 1.2rem; width: 1em; flex: none; }
 .habit-line .field { flex: 1; min-width: 0; }
 .habit-del { flex: none; border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: 1rem; padding: 6px 8px; cursor: pointer; white-space: nowrap; }
+.habit-move { flex: none; border: 1.5px solid var(--line); background: var(--card); border-radius: 10px; font: inherit; font-size: .8rem; padding: 3px 7px; cursor: pointer; white-space: nowrap; color: var(--ink-soft); }
+.habit-move[hidden] { display: none; }
+.link-line .link-pin { flex: none; width: 26px; text-align: center; }
 .habit-del.ask { color: #b3412f; font-size: .85rem; border: 1.5px solid #b3412f; border-radius: 10px; padding: 4px 8px; }
 .lf { position: relative; flex: 1; min-width: 0; display: block; }
 .lf .field { width: 100%; }
@@ -718,9 +721,13 @@ function moveForestToShelf() {
   f.forEach(t => { saveTreeToShelf(t); tomb(t.id); }); store.set('forest', []);
 }
 // 꾸준히 할 것 한 줄 (칸 더하기로 늘어나요)
-const habitIdx = () => [...document.querySelectorAll('#mapForm .habit-line')].map((_, i) => i);
+const habitIdx = () => [...document.querySelectorAll('#mHabits .habit-line')].map((_, i) => i);
+// 자주 가는 곳(링크) 한 줄: 체크도 나무 가지도 없어요
+function linkRow(k, v) {
+  return `<div class="habit-line link-line"><span class="link-pin">🔗</span><span class="lf"><input class="field" id="mK${k}" value="${esc(v || '')}" placeholder="${k ? '(비워도 돼요)' : '예: 보험개발원 certi.kidi.or.kr'}" enterkeyhint="done"><span class="field lf-view">${linkify(v || '')}</span></span><button type="button" class="habit-del" aria-label="이 링크 칸 지우기">✕</button></div>`;
+}
 function habitRow(i, g) {
-  return `<div class="habit-line" data-orig="${map && i < map.habits.length ? i : -1}"><input type="checkbox" class="box-check" id="mC${i}" ${map && ((map.checks[today()] || [])[i]) ? 'checked' : ''} aria-label="${i + 1}번 오늘 다 했어요"><b>${i + 1}</b><span class="lf"><input class="field" id="mH${i}" value="${esc(g.habits[i] || '')}" placeholder="${['영어 단어 50개', '기출문제 1회', '오답 노트 정리'][i] || '(비워도 돼요)'}" enterkeyhint="done"><span class="field lf-view">${linkify(g.habits[i] || '')}</span></span><button type="button" class="habit-del" aria-label="${i + 1}번 칸 지우기">✕</button></div>`;
+  return `<div class="habit-line" data-orig="${map && i < map.habits.length ? i : -1}"><input type="checkbox" class="box-check" id="mC${i}" ${map && ((map.checks[today()] || [])[i]) ? 'checked' : ''} aria-label="${i + 1}번 오늘 다 했어요"><b>${i + 1}</b><span class="lf"><input class="field" id="mH${i}" value="${esc(g.habits[i] || '')}" placeholder="${['영어 단어 50개', '기출문제 1회', '오답 노트 정리'][i] || '(비워도 돼요)'}" enterkeyhint="done"><span class="field lf-view">${linkify(g.habits[i] || '')}</span></span><button type="button" class="habit-move" ${firstLink(g.habits[i]) ? '' : 'hidden'}>🔗로 옮기기</button><button type="button" class="habit-del" aria-label="${i + 1}번 칸 지우기">✕</button></div>`;
 }
 function viewMap() {
   const g = map || { goal: '', habits: ['', '', '', ''] };
@@ -739,9 +746,12 @@ function viewMap() {
           <input class="field" type="date" id="mSince" value="${esc(g.since || today())}" max="${today()}"></label>
       </div>
       <div><span class="prompt" style="display:block;font-size:1.3rem">꾸준히 할 것 <small class="step-label" style="font-family:var(--font-body)">· ${prettyDate(today()).replace(/^\d+년 /, '')}</small></span>
-        <div class="list-fields">${Array.from({ length: Math.max(4, g.habits.length) }, (_, i) => habitRow(i, g)).join('')}</div>
+        <div class="list-fields" id="mHabits">${Array.from({ length: Math.max(4, g.habits.length) }, (_, i) => habitRow(i, g)).join('')}</div>
         <button type="button" class="btn ghost" id="addHabit" style="margin-top:6px">＋ 칸 더 넣기</button>
         <p class="step-label" style="margin:6px 0 0">오늘 다 한 것은 앞 네모에 체크하세요. 못 한 건 비워 두면 한눈에 보여요. 목표나 할 것을 고쳤으면 완료(엔터)나 저장을 눌러요.</p></div>
+      <div><span class="prompt" style="display:block;font-size:1.3rem">자주 가는 곳 <small class="step-label" style="font-family:var(--font-body)">· 나무 가지는 안 생겨요</small></span>
+        <div class="list-fields" id="mLinks">${Array.from({ length: Math.max(1, (g.links || []).length) }, (_, k) => linkRow(k, (g.links || [])[k])).join('')}</div>
+        <button type="button" class="btn ghost" id="addLink" style="margin-top:6px">＋ 링크 칸 더 넣기</button></div>
       <div class="actions"><span></span><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${map ? `<button type="button" class="btn ghost" id="resetMap">${confirmDel === 'map' ? '정말 지울까요? 한 번 더 누르면 지워져요' : '새 나무 심기'}</button>` : ''}${map ? `<button type="button" class="btn" id="doneMap">${confirmDel === 'done' ? '정말 완성할까요? 한 번 더 누르면 책장으로' : '🎉 완성'}</button>` : ''}<button class="btn primary" type="submit">${map ? '저장' : '나무 심기'}</button></span></div>
     </form>
     ${map ? mapHistory() : ''}`;
@@ -985,7 +995,7 @@ function afterRender(h) {
   if (h === 'map') {
     const f = $('mapForm');
     const saveForm = msg => {
-      const rows = [...f.querySelectorAll('.habit-line')].map(line => ({ orig: map ? +line.dataset.orig : -1, h: line.querySelector('.lf input').value.trim(), c: line.querySelector('.box-check').checked })).filter(r => r.h);
+      const rows = [...f.querySelectorAll('#mHabits .habit-line')].map(line => ({ orig: map ? +line.dataset.orig : -1, h: line.querySelector('.lf input').value.trim(), c: line.querySelector('.box-check').checked })).filter(r => r.h);
       const habits = rows.map(r => r.h);
       if (!habits.length) { toast('꾸준히 할 것을 하나 이상 적어 주세요'); return false; }
       const was = !!map, now = Date.now(), tNow = today();
@@ -998,7 +1008,8 @@ function afterRender(h) {
       }
       checks[tNow] = rows.map(r => r.c); checksAt[tNow] = now;
       const since = ($('mSince').value || today()).slice(0, 10);
-      map = { goal: $('mGoal').value.trim(), habits, checks, checksAt, notes, notesAt, since, id: (map && map.id) || 'm' + now, mod: now };
+      const links = [...f.querySelectorAll('#mLinks input')].map(x => x.value.trim()).filter(Boolean);
+      map = { goal: $('mGoal').value.trim(), habits, links, checks, checksAt, notes, notesAt, since, id: (map && map.id) || 'm' + now, mod: now };
       saveMap(); toast(msg || (was ? '저장했어요' : '나무를 심었어요')); route(); return true;
     };
     if (f) f.onsubmit = ev => { ev.preventDefault(); saveForm(); };
@@ -1026,13 +1037,31 @@ function afterRender(h) {
         const line = btn.closest('.habit-line'), has = line.querySelector('.lf input').value.trim();
         if (has && !btn.classList.contains('ask')) { btn.classList.add('ask'); btn.textContent = '지울까요?'; return; }
         line.remove();
-        if (map && +line.dataset.orig >= 0) { if (!saveForm('칸을 지웠어요')) route(); return; }
-        [...f.querySelectorAll('.habit-line')].forEach((l, k) => {   // 번호 다시 매기기
+        if (line.classList.contains('link-line')) { if (map) { if (!saveForm('링크를 지웠어요')) route(); } else toast('링크를 지웠어요'); return; }
+        afterHabitRemoved(line, '칸을 지웠어요');
+      };
+      const afterHabitRemoved = (line, msg) => {
+        if (map && +line.dataset.orig >= 0) { if (!saveForm(msg)) route(); return; }
+        [...f.querySelectorAll('#mHabits .habit-line')].forEach((l, k) => {   // 번호 다시 매기기
           l.querySelector('b').textContent = k + 1; l.querySelector('.box-check').id = 'mC' + k; l.querySelector('.lf input').id = 'mH' + k;
         });
-        pv(); toast('칸을 지웠어요');
+        pv(); toast(msg);
       };
-      f.addEventListener('click', e => { const b = e.target.closest('.habit-del'); if (b) delRow(b); });
+      const addLinkRow = v => {
+        const k = f.querySelectorAll('#mLinks input').length;
+        $('mLinks').insertAdjacentHTML('beforeend', linkRow(k, v)); linkBox('mK' + k); return $('mK' + k);
+      };
+      // 🔗로 옮기기: 꾸준히 할 것에 적은 링크를 자주 가는 곳으로 (가지 없이)
+      const moveRow = btn => {
+        const line = btn.closest('.habit-line'), v = line.querySelector('.lf input').value.trim();
+        const empty = [...f.querySelectorAll('#mLinks input')].find(x => !x.value.trim());
+        if (empty) { empty.value = v; empty.dispatchEvent(new Event('blur')); } else addLinkRow(v).dispatchEvent(new Event('blur'));
+        line.remove(); afterHabitRemoved(line, '자주 가는 곳으로 옮겼어요');
+      };
+      f.addEventListener('click', e => { const b = e.target.closest('.habit-del'); if (b) delRow(b); const mv = e.target.closest('.habit-move'); if (mv) moveRow(mv); });
+      f.addEventListener('input', e => { const line = e.target.closest('#mHabits .habit-line'); if (line) line.querySelector('.habit-move').hidden = !firstLink(e.target.value); });
+      f.querySelectorAll('#mLinks input').forEach(x => linkBox(x.id));
+      $('addLink').onclick = () => addLinkRow('').focus();
       f.addEventListener('focusout', e => { const b = e.target.closest && e.target.closest('.habit-del'); if (b && b.classList.contains('ask')) { b.classList.remove('ask'); b.textContent = '✕'; } });
       linkBox('mGoal'); habitIdx().forEach(wire);
       $('addHabit').onclick = () => {
@@ -1674,7 +1703,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 85;
+const APP_VERSION = 86;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
