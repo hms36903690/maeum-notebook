@@ -108,6 +108,12 @@ button.sk:hover, a.sk:hover { transform: rotate(0) translate(-1px,-2px); box-sha
 .choose-btn b { font-family: var(--font-hand); font-size: 1.7rem; }
 .choose-btn small { font-size: .8rem; color: var(--ink-soft); text-align: center; }
 .choose-btn.on { background: var(--marker); color: var(--marker-ink); }
+.map-item { border-bottom: 1px dashed var(--shadow); padding: 4px 0 10px; }
+.map-no { font-family: var(--font-hand); font-size: 1.15rem; margin-right: 4px; }
+.map-note { display: flex; gap: 8px; align-items: center; }
+.map-note .field { flex: 1; min-width: 0; font-size: .95rem; }
+.map-note .btn { padding: 4px 14px; flex: none; }
+.map-hist ul { margin: 2px 0 6px; padding-left: 1.2em; }
 .divider { display: block; width: 100%; height: 10px; overflow: visible; }
 .divider path { fill: none; stroke: var(--line); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .search { border: 0; border-bottom: 2px solid var(--line); background: transparent; width: 100%; padding: 8px 0; font: inherit; color: var(--ink); }
@@ -652,6 +658,12 @@ function treeSVG(habits, counts) {
   return `<svg class="tree" viewBox="0 0 ${W} ${H}" role="img" aria-label="${habits.map((h, i) => `${h} ${counts[i]}번`).join(', ')}">${svg}</svg>`;
 }
 const SAMPLE_MAP = { goal: '6개월 안에 책 한 권 쓰기', habits: ['하루 한 쪽 책 읽기', '주 1회 초고 한 꼭지', '매일 아침 30분 쓰기'], counts: [8, 3, 12] };
+function mapPreview(goal, habits) {
+  const hs = (habits || []).map(x => (x || '').trim()).filter(Boolean);
+  if (!(goal || '').trim() && !hs.length) return `<p class="map-eyebrow">보기 · 한 달쯤 지난 지도</p><p class="map-goal">${SAMPLE_MAP.goal}</p>${treeSVG(SAMPLE_MAP.habits, SAMPLE_MAP.counts)}`;
+  const counts = map ? habitCounts(map) : [];
+  return `<p class="map-eyebrow">미리 보기 · 내 지도</p><p class="map-goal">${esc(goal || '(목표를 적어 주세요)')}</p>${treeSVG(hs.length ? hs : ['(꾸준히 할 것)'], hs.length ? hs.map((_, i) => counts[i] || 0) : [0])}`;
+}
 function viewMap() {
   if (!map || map.editing) {
     const g = map || { goal: '', habits: ['', '', '', ''] };
@@ -661,15 +673,16 @@ function viewMap() {
       <p class="lead">목표 하나, 꾸준히 할 것 서너 가지. 한 날 하나씩 잎이 돋아요.</p>
       ${map ? '' : `<p>목표 하나를 정하고, 그걸 이루려면 꾸준히 할 것을 서너 가지 적어요. 한 날 하나씩 “오늘 했어요”를 누르면 나무에 잎이 돋아요.</p>
       <p class="step-label">나의 지도는 이 휴대폰에 남아요. 설정에서 구글로 로그인하면 태블릿에서도 이어 가요.</p>`}</header>
-    ${map ? '' : `<section class="sk" style="transform:none">
-      <p class="map-eyebrow">보기 · 한 달쯤 지난 지도</p><p class="map-goal">${SAMPLE_MAP.goal}</p>
-      ${treeSVG(SAMPLE_MAP.habits, SAMPLE_MAP.counts)}</section>`}
+    <section class="sk" style="transform:none" id="mapPreview">${mapPreview(g.goal, g.habits)}</section>
     <form class="sk" id="mapForm" style="transform:none;display:flex;flex-direction:column;gap:14px">
       <h2 style="font-size:1.4rem">${map ? '지도 수정' : '내 지도 그리기'}</h2>
       <label><span class="prompt" style="display:block;font-size:1.3rem">목표</span>
-        <input class="field" id="mGoal" value="${esc(g.goal)}" placeholder="예: 가벼운 몸으로 봄을 맞기" required></label>
+        <input class="field" id="mGoal" value="${esc(g.goal)}" placeholder="예: 12월 시험 합격하기" required enterkeyhint="next"></label>
+      <label><span class="prompt" style="display:block;font-size:1.3rem">시작한 날</span>
+        <input class="field" type="date" id="mSince" value="${esc(g.since || today())}" max="${today()}" style="max-width:12em"></label>
       <div><span class="prompt" style="display:block;font-size:1.3rem">꾸준히 할 것</span>
-        <div class="list-fields">${[0, 1, 2, 3].map(i => `<label><b>${i + 1}</b><input class="field" id="mH${i}" value="${esc(g.habits[i] || '')}" placeholder="${['아침 물 한 잔', '20분 걷기', '밤 11시 전 화면 끄기', '(비워도 돼요)'][i]}"></label>`).join('')}</div></div>
+        <div class="list-fields">${[0, 1, 2, 3].map(i => `<label><b>${i + 1}</b><input class="field" id="mH${i}" value="${esc(g.habits[i] || '')}" placeholder="${['영어 단어 50개', '기출문제 1회', '오답 노트 정리', '(비워도 돼요)'][i]}" enterkeyhint="done"></label>`).join('')}</div>
+        <p class="step-label" style="margin:6px 0 0">어느 칸에서든 키보드의 완료(엔터)를 누르면 저장돼요.</p></div>
       <div class="actions">${map ? '<button type="button" class="btn ghost" id="cancelEdit">그만두기</button>' : '<span></span>'}<button class="btn primary" type="submit">${map ? '수정' : '나무 심기'}</button></div>
     </form>`;
   }
@@ -689,10 +702,22 @@ function viewMap() {
   </section>
   <section class="sk" style="transform:none">
     <div class="row"><h2 style="font-size:1.4rem">오늘</h2><span class="meta">${prettyDate(t)}</span></div>
-    ${map.habits.map((h, i) => `<div class="habit"><span>${esc(h)} <span class="cnt">· ${counts[i]}번</span></span>
-      <button type="button" class="do-btn ${checks[i] ? 'on' : ''}" data-hb="${i}" aria-pressed="${!!checks[i]}">${checks[i] ? '했어요 ✓' : '오늘 했어요'}</button></div>`).join('')}
+    ${map.habits.map((h, i) => `<div class="map-item"><div class="habit" style="border:0;padding-bottom:4px"><span><b class="map-no">${i + 1}</b> ${esc(h)} <span class="cnt">· ${counts[i]}번</span></span>
+      <button type="button" class="do-btn ${checks[i] ? 'on' : ''}" data-hb="${i}" aria-pressed="${!!checks[i]}">${checks[i] ? '했어요 ✓' : '오늘 했어요'}</button></div>
+      <form class="map-note" data-mnform="${i}"><input class="field" data-mn="${i}" value="${esc(((map.notes || {})[t] || [])[i] || '')}" placeholder="오늘 한 것 (예: 3단원, 문제 20개)" enterkeyhint="done" autocomplete="off"><button class="btn" type="submit">저장</button></form></div>`).join('')}
   </section>
+  ${mapHistory()}
   <div class="actions"><button type="button" class="btn ghost" id="editMap">지도 수정</button><button type="button" class="btn ghost" id="resetMap">${confirmDel === 'map' ? '정말 새로 시작할까요? 한 번 더 누르면 지워져요' : '새 나무 심기'}</button></div>`;
+}
+
+function mapHistory() {
+  const days = Object.keys(map.notes || {}).filter(d => (map.notes[d] || []).some(x => (x || '').trim())).sort().reverse().slice(0, 14);
+  if (!days.length) return '';
+  return `<section class="sk" style="transform:none;display:flex;flex-direction:column;gap:8px">
+    <h2 style="font-size:1.3rem">지난 기록</h2>
+    ${days.map(d => `<div class="map-hist"><span class="step-label">${prettyDate(d).replace(/^\d+년 /, '')}</span>
+      <ul>${map.notes[d].map((x, i) => (x || '').trim() ? `<li><b>${esc(map.habits[i] || (i + 1) + '번')}</b> ${esc(x)}</li>` : '').join('')}</ul></div>`).join('')}
+  </section>`;
 }
 
 // ---------- 하루 한 줄 ----------
@@ -756,7 +781,7 @@ function viewTogether() {
 }
 
 // ---------- 일정 ----------
-function dayHas(k) { return entries.some(e => e.date === k) || (map && map.checks[k] && map.checks[k].some(Boolean)) || posts.some(p => p.date === k && !p.sample); }
+function dayHas(k) { return entries.some(e => e.date === k) || !!(map && (map.notes || {})[k] && map.notes[k].some(x => (x || '').trim())) || (map && map.checks[k] && map.checks[k].some(Boolean)) || posts.some(p => p.date === k && !p.sample); }
 function viewCalendar() {
   const y = calMonth.getFullYear(), m = calMonth.getMonth();
   const first = new Date(y, m, 1).getDay(), last = new Date(y, m + 1, 0).getDate();
@@ -767,7 +792,7 @@ function viewCalendar() {
     cells += `<button type="button" data-day="${k}" class="${dayHas(k) ? 'has' : ''} ${k === today() ? 'today' : ''} ${k === calSel ? 'sel' : ''}" aria-label="${prettyDate(k)}">${d}</button>`;
   }
   const dayEntries = entries.filter(e => e.date === calSel);
-  const dayChecks = map && map.checks[calSel] ? map.habits.filter((_, i) => map.checks[calSel][i]) : [];
+  const dayChecks = map && (map.checks[calSel] || (map.notes || {})[calSel]) ? map.habits.map((h, i) => [h, (map.checks[calSel] || [])[i], ((map.notes || {})[calSel] || [])[i]]).filter(([, c, n]) => c || (n || '').trim()).map(([h, , n]) => (n || '').trim() ? `${h} (${n})` : h) : [];
   const dayPosts = posts.filter(p => p.date === calSel && !p.sample);
   const empty = !dayEntries.length && !dayChecks.length && !dayPosts.length;
   return `
@@ -919,8 +944,24 @@ function afterRender(h) {
       if (!habits.length) { toast('꾸준히 할 것을 하나 이상 적어 주세요'); return; }
       const old = map && map.checks || {};
       const was = !!map;
-      map = { goal: $('mGoal').value.trim(), habits, checks: old, checksAt: (map && map.checksAt) || {}, since: (map && map.since) || today(), id: (map && map.id) || 'm' + Date.now(), mod: Date.now() }; saveMap(); toast(was ? '지도를 수정했어요' : '나무를 심었어요'); route();
+      const since = ($('mSince').value || today()).slice(0, 10);
+      map = { goal: $('mGoal').value.trim(), habits, checks: old, checksAt: (map && map.checksAt) || {}, notes: (map && map.notes) || {}, notesAt: (map && map.notesAt) || {}, since, id: (map && map.id) || 'm' + Date.now(), mod: Date.now() }; saveMap(); toast(was ? '지도를 수정했어요' : '나무를 심었어요'); route();
     };
+    // 쓰는 대로 위 미리 보기에 바로 보여요
+    if (f) {
+      const pv = () => { $('mapPreview').innerHTML = mapPreview($('mGoal').value, [0, 1, 2, 3].map(i => $('mH' + i).value)); };
+      ['mGoal', 'mH0', 'mH1', 'mH2', 'mH3'].forEach(id => $(id).addEventListener('input', pv));
+      $('mGoal').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('mH0').value.trim()) { e.preventDefault(); $('mH0').focus(); } });
+    }
+    document.querySelectorAll('[data-mnform]').forEach(fm => fm.onsubmit = ev => {
+      ev.preventDefault();
+      const i = +fm.dataset.mnform, v = fm.querySelector('[data-mn]').value.trim(), t = today();
+      map.notes = map.notes || {}; map.notesAt = map.notesAt || {};
+      const arr = (map.notes[t] || map.habits.map(() => '')).slice(); arr[i] = v; map.notes[t] = arr; map.notesAt[t] = Date.now();
+      if (v) { map.checks[t] = map.checks[t] || map.habits.map(() => false); if (!map.checks[t][i]) { map.checks[t][i] = true; map.checksAt = map.checksAt || {}; map.checksAt[t] = Date.now(); toast('저장했어요 · 잎이 하나 돋았어요'); } else toast('저장했어요'); }
+      else toast('지웠어요');
+      saveMap(); route();
+    });
     document.querySelectorAll('[data-hb]').forEach(b => b.onclick = () => {
       const t = today(), i = +b.dataset.hb; map.checks[t] = map.checks[t] || map.habits.map(() => false);
       map.checks[t][i] = !map.checks[t][i]; map.checksAt = map.checksAt || {}; map.checksAt[t] = Date.now(); saveMap();
@@ -1278,7 +1319,13 @@ function mergeDB(a, b) {
       const pick = !y.checks[d] ? x : !x.checks[d] ? y : tx >= ty ? x : y;
       checks[d] = pick.checks[d]; checksAt[d] = Math.max(tx, ty);
     }
-    out.map = { ...base, checks, checksAt };
+    const notes = {}, notesAt = {};
+    for (const d of new Set([...Object.keys(x.notes || {}), ...Object.keys(y.notes || {})])) {
+      const nx = (x.notesAt || {})[d] || 0, ny = (y.notesAt || {})[d] || 0;
+      const pick = !(y.notes || {})[d] ? x : !(x.notes || {})[d] ? y : nx >= ny ? x : y;
+      notes[d] = pick.notes[d]; notesAt[d] = Math.max(nx, ny);
+    }
+    out.map = { ...base, checks, checksAt, notes, notesAt };
   }
   const sa = a.stamps || {}, sb = b.stamps || {}, st = { ...sb };
   for (const [k, v] of Object.entries(sa)) st[k] = Math.max(st[k] || 0, v);
@@ -1528,7 +1575,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 66;
+const APP_VERSION = 67;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
