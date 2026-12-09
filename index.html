@@ -108,6 +108,10 @@ button.sk:hover, a.sk:hover { transform: rotate(0) translate(-1px,-2px); box-sha
 .choose-btn b { font-family: var(--font-hand); font-size: 1.7rem; }
 .choose-btn small { font-size: .8rem; color: var(--ink-soft); text-align: center; }
 .choose-btn.on { background: var(--marker); color: var(--marker-ink); }
+.goal-row { display: flex; gap: 12px; align-items: flex-end; }
+.goal-main { flex: 1 1 auto; min-width: 0; }
+.goal-date { flex: 0 0 9.5em; }
+.goal-date .field { width: 100%; font-size: .95rem; }
 .map-item { border-bottom: 1px dashed var(--shadow); padding: 4px 0 10px; }
 .map-no { font-family: var(--font-hand); font-size: 1.15rem; margin-right: 4px; }
 .map-note { display: flex; gap: 8px; align-items: center; }
@@ -676,10 +680,12 @@ function viewMap() {
     <section class="sk" style="transform:none" id="mapPreview">${mapPreview(g.goal, g.habits)}</section>
     <form class="sk" id="mapForm" style="transform:none;display:flex;flex-direction:column;gap:14px">
       <h2 style="font-size:1.4rem">${map ? '지도 수정' : '내 지도 그리기'}</h2>
-      <label><span class="prompt" style="display:block;font-size:1.3rem">목표</span>
-        <input class="field" id="mGoal" value="${esc(g.goal)}" placeholder="예: 12월 시험 합격하기" required enterkeyhint="next"></label>
-      <label><span class="prompt" style="display:block;font-size:1.3rem">시작한 날</span>
-        <input class="field" type="date" id="mSince" value="${esc(g.since || today())}" max="${today()}" style="max-width:12em"></label>
+      <div class="goal-row">
+        <label class="goal-main"><span class="prompt" style="display:block;font-size:1.3rem">목표</span>
+          <input class="field" id="mGoal" value="${esc(g.goal)}" placeholder="예: 12월 시험 합격하기" required enterkeyhint="next"></label>
+        <label class="goal-date"><span class="prompt" style="display:block;font-size:1.3rem">시작한 날</span>
+          <input class="field" type="date" id="mSince" value="${esc(g.since || today())}" max="${today()}"></label>
+      </div>
       <div><span class="prompt" style="display:block;font-size:1.3rem">꾸준히 할 것</span>
         <div class="list-fields">${[0, 1, 2, 3].map(i => `<label><b>${i + 1}</b><input class="field" id="mH${i}" value="${esc(g.habits[i] || '')}" placeholder="${['영어 단어 50개', '기출문제 1회', '오답 노트 정리', '(비워도 돼요)'][i]}" enterkeyhint="done"></label>`).join('')}</div>
         <p class="step-label" style="margin:6px 0 0">어느 칸에서든 키보드의 완료(엔터)를 누르면 저장돼요.</p></div>
@@ -1575,7 +1581,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 67;
+const APP_VERSION = 68;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
