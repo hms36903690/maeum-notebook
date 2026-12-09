@@ -739,8 +739,7 @@ function viewMap() {
       <div class="actions"><span></span><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${map ? `<button type="button" class="btn" id="doneMap">${confirmDel === 'done' ? '정말 완성할까요? 한 번 더 누르면 책장으로' : '🎉 완성'}</button>` : ''}<button class="btn primary" type="submit">${map ? '저장' : '나무 심기'}</button></span></div>
     </form>
     ${map ? mapHistory() : ''}
-    ${forestView()}
-    ${map ? `<div class="actions"><span></span><button type="button" class="btn ghost" id="resetMap">${confirmDel === 'map' ? '정말 새로 시작할까요? 한 번 더 누르면 지워져요' : '새 나무 심기'}</button></div>` : ''}`;
+    ${forestView()}`;
 }
 
 function mapHistory() {
@@ -1034,9 +1033,6 @@ function afterRender(h) {
       if (confirmDel !== 'forest:' + id) { confirmDel = 'forest:' + id; return route(); }
       store.set('forest', forestAll().filter(t => t.id !== id)); tomb(id); confirmDel = null; forestOpen = null; toast('지웠어요'); route();
     });
-    if ($('resetMap')) $('resetMap').onclick = () => {
-      if (confirmDel === 'map') { tomb('map:' + (map.id || 'm0')); map = null; store.del('map'); confirmDel = null; } else confirmDel = 'map'; route();
-    };
   }
   if (h === 'together') {
     document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { postCat = b.dataset.cat; addingCat = false; confirmDel = null; route(); });
@@ -1641,7 +1637,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 76;
+const APP_VERSION = 77;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
