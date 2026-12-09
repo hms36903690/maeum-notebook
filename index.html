@@ -735,11 +735,13 @@ function viewMap() {
     ${map ? mapHistory() : ''}`;
 }
 
-// 글 속 링크 찾기 (http로 시작하거나 www.로 시작하는 주소)
-const URL_RE = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/i;
+// 글 속 링크 찾기: https://…, www.…, 그리고 naver.com · q-net.or.kr 같은 웹주소
+const URL_SRC = String.raw`(?:https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|(?<![\w@.-])[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|net|org|kr|io|me|tv|be|ly|app|dev|info|edu|gov|co|ai|so|page|site|xyz|link|shop|biz|jp|cn|us|uk)(?![a-z0-9-])(?:[\/?#][^\s<>"']*)?)`;
+const URL_RE = new RegExp(URL_SRC, 'i');
 const linkHref = u => /^https?:/i.test(u) ? u : 'https://' + u;
-function firstLink(t) { const m = String(t || '').match(URL_RE); return m ? linkHref(m[1].replace(/[),.]+$/, '')) : ''; }
-function linkify(t) { return esc(t).replace(/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi, u => `<a href="${linkHref(u).replace(/&amp;/g, '&').replace(/"/g, '%22')}" target="_blank" rel="noopener">${u}</a>`); }
+const trimLink = u => u.replace(/[),.!?]+$/, '');
+function firstLink(t) { const m = String(t || '').match(URL_RE); return m ? linkHref(trimLink(m[0])) : ''; }
+function linkify(t) { return esc(t).replace(new RegExp(URL_SRC, 'gi'), u => { const v = trimLink(u.replace(/&#39;.*$/, '')), rest = u.slice(v.length); return `<a href="${linkHref(v).replace(/&amp;/g, '&').replace(/"/g, '%22')}" target="_blank" rel="noopener">${v}</a>${rest}`; }); }
 function mapHistory() {
   const days = Object.keys(map.notes || {}).filter(d => (map.notes[d] || []).some(x => (x || '').trim())).sort().reverse().slice(0, 14);
   // ✓ 다 함 · '덜 함'은 적었지만 체크하지 않은 날
@@ -1630,7 +1632,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 81;
+const APP_VERSION = 82;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
