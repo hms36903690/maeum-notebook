@@ -747,11 +747,10 @@ function viewMap() {
       </div>
       <div><span class="prompt" style="display:block;font-size:1.3rem">꾸준히 할 것 <small class="step-label" style="font-family:var(--font-body)">· ${prettyDate(today()).replace(/^\d+년 /, '')}</small></span>
         <div class="list-fields" id="mHabits">${Array.from({ length: Math.max(4, g.habits.length) }, (_, i) => habitRow(i, g)).join('')}</div>
-        <button type="button" class="btn ghost" id="addHabit" style="margin-top:6px">＋ 칸 더 넣기</button>
-        <p class="step-label" style="margin:6px 0 0">오늘 다 한 것은 앞 네모에 체크하세요. 못 한 건 비워 두면 한눈에 보여요. 목표나 할 것을 고쳤으면 완료(엔터)나 저장을 눌러요.</p></div>
-      <div><span class="prompt" style="display:block;font-size:1.3rem">자주 가는 곳 <small class="step-label" style="font-family:var(--font-body)">· 나무 가지는 안 생겨요</small></span>
+        <button type="button" class="btn ghost" id="addHabit" style="margin-top:2px;padding-top:4px;padding-bottom:4px">＋ 칸 더 넣기</button></div>
+      <div style="margin-top:-10px"><span class="prompt" style="display:block;font-size:1.3rem">자주 가는 곳</span>
         <div class="list-fields" id="mLinks">${Array.from({ length: Math.max(1, (g.links || []).length) }, (_, k) => linkRow(k, (g.links || [])[k])).join('')}</div>
-        <button type="button" class="btn ghost" id="addLink" style="margin-top:6px">＋ 링크 칸 더 넣기</button></div>
+        <button type="button" class="btn ghost" id="addLink" style="margin-top:2px;padding-top:4px;padding-bottom:4px">＋ 링크 칸 더 넣기</button></div>
       <div class="actions"><span></span><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${map ? `<button type="button" class="btn ghost" id="resetMap">${confirmDel === 'map' ? '정말 지울까요? 한 번 더 누르면 지워져요' : '새 나무 심기'}</button>` : ''}${map ? `<button type="button" class="btn" id="doneMap">${confirmDel === 'done' ? '정말 완성할까요? 한 번 더 누르면 책장으로' : '🎉 완성'}</button>` : ''}<button class="btn primary" type="submit">${map ? '저장' : '나무 심기'}</button></span></div>
     </form>
     ${map ? mapHistory() : ''}`;
@@ -1703,7 +1702,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 86;
+const APP_VERSION = 87;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
