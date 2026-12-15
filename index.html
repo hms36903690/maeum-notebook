@@ -620,8 +620,9 @@ function viewRun(id) {
   <section class="sk" style="transform:none">
     <div class="row"><span class="step-label">${ex.build ? `${run.step + 1}번째 질문` : `${run.step + 1} / ${n}`}${s.label ? ` · <b style="color:var(--ink)">${s.label}</b>` : ''}</span>
       ${s.swap ? '<button type="button" class="btn ghost" id="swapQ" style="padding:0">다른 질문 받기 ↻</button>' : ''}</div>
+    ${s.label && s.h ? `<p class="desc" style="margin:6px 0 0">${s.h}</p>` : ''}
     ${s.swap && s.own ? `<input class="field prompt" id="ownQ" value="${esc(s.p)}" aria-label="내 질문" style="height:auto">` : `<p class="prompt">${esc(s.p)}</p>`}
-    ${s.h ? `<p class="desc" style="margin:0 0 10px">${s.h}</p>` : '<div style="height:10px"></div>'}
+    ${s.h && !s.label ? `<p class="desc" style="margin:0 0 10px">${s.h}</p>` : '<div style="height:10px"></div>'}
     ${above}${input}
     ${s.swap && !s.own ? '<button type="button" class="btn ghost" id="ownBtn" style="padding:6px 0 0">내가 나에게 질문 만들기 ✎</button>' : ''}
   </section>
@@ -1715,7 +1716,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 90;
+const APP_VERSION = 91;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
