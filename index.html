@@ -383,9 +383,9 @@ const EXERCISES = [
     desc: '매일 3가지 생각 · 오늘의 일기, 오늘의 기회, 오천억 원을 벌었다면.',
     intro: '쓰는 순간, 보이기 시작합니다. 보이지 않던 내면 언어를 꺼내 놓으면, 바꿀 수 있습니다.', meta: '매일 3가지 생각 · 10분 ·',
     steps: [
-      { p: '오늘의 일기', h: '그날을 쓰다 보면 내가 무슨 생각을 하며 사는지 알게 됩니다.', big: true },
-      { p: '오늘의 기회', h: '불편했던 상황을 다시 보면, 그 안에서 매일 기회를 보게 됩니다.' },
-      { p: '오천억 원을 벌었다면', h: '지금 뭘 하고 있을까? 매일 묻다 보면 진정으로 원하는 것을 찾게 됩니다.' }
+      { label: '오늘의 일기', p: '오늘 어떤 생각을 하며 하루를 보냈나요?', h: '그날을 쓰다 보면 내가 무슨 생각을 하며 사는지 알게 됩니다.', big: true },
+      { label: '오늘의 기회', p: '오늘 불편했던 일 속에 어떤 기회가 있었나요?', h: '불편했던 상황을 다시 보면, 그 안에서 매일 기회를 보게 됩니다.' },
+      { label: '오천억 원을 벌었다면', p: '오천억 원을 번 나는 지금 무엇을 하고 있을까요?', h: '매일 묻다 보면 진정으로 원하는 것을 찾게 됩니다.' }
     ] },
   // 감사 세 줄: 목록에서는 뺐어요(예전에 쓴 기록을 열고 고칠 때만 써요)
   { id: 'thanks', title: '감사 세 줄', time: '3분', hidden: true,
@@ -554,7 +554,10 @@ function startRun(id) {
   const ex = exById(id); if (!ex) return null;
   const draft = store.get('draft:' + id, null);
   const shape = st => st.map(x => x.t || 'text').join(',');
-  if (draft && (ex.build || shape(draft.steps || []) === shape(ex.steps))) return draft;
+  if (draft && (ex.build || shape(draft.steps || []) === shape(ex.steps))) {
+    if (!ex.build && !ex.titleFromChoice) draft.steps = draft.steps.map((d, i) => ({ ...d, ...ex.steps[i] }));   // 질문 글이 바뀌었으면 새 글로
+    return draft;
+  }
   if (draft) { store.del('draft:' + id); tomb('draft:' + id); }   // 카드 모양이 바뀌었으면 예전 쓰다 만 글은 정리
   const steps = (ex.build ? ex.build() : ex.steps).map(s => ({ ...s }));
   return { id, step: 0, steps, answers: steps.map(s => s.t === 'list' ? Array(s.n).fill('') : s.t === 'sort' ? [] : '') };
@@ -615,7 +618,7 @@ function viewRun(id) {
     </div>`}
     <div class="progress" aria-hidden="true">${run.steps.map((_, i) => `<span class="${i <= run.step ? 'on' : ''}"></span>`).join('')}</div></header>
   <section class="sk" style="transform:none">
-    <div class="row"><span class="step-label">${ex.build ? `${run.step + 1}번째 질문` : `${run.step + 1} / ${n}`}</span>
+    <div class="row"><span class="step-label">${ex.build ? `${run.step + 1}번째 질문` : `${run.step + 1} / ${n}`}${s.label ? ` · <b style="color:var(--ink)">${s.label}</b>` : ''}</span>
       ${s.swap ? '<button type="button" class="btn ghost" id="swapQ" style="padding:0">다른 질문 받기 ↻</button>' : ''}</div>
     ${s.swap && s.own ? `<input class="field prompt" id="ownQ" value="${esc(s.p)}" aria-label="내 질문" style="height:auto">` : `<p class="prompt">${esc(s.p)}</p>`}
     ${s.h ? `<p class="desc" style="margin:0 0 10px">${s.h}</p>` : '<div style="height:10px"></div>'}
@@ -900,9 +903,9 @@ function viewShelf() {
       <p class="desc">${esc(firstLine(e))}</p></button>`).join('')}</div>`;
 }
 const SAMPLE_ENTRY = { id: 'sample', ex: 'inner3', title: '내면 언어 일기', date: today(), sample: true, steps: [
-  { p: '오늘의 일기', t: 'text', a: '아침부터 일이 몰려서 하루 종일 "시간이 없다"는 말을 달고 살았다.' },
-  { p: '오늘의 기회', t: 'text', a: '회의가 길어져 답답했지만, 덕분에 내가 정리를 잘한다는 걸 알았다.' },
-  { p: '오천억 원을 벌었다면', t: 'text', a: '바닷가 작은 집에서 아침에 글을 쓰고, 오후엔 사람들을 돕고 있을 것 같다.' }] };
+  { p: '오늘 어떤 생각을 하며 하루를 보냈나요?', t: 'text', a: '아침부터 일이 몰려서 하루 종일 "시간이 없다"는 말을 달고 살았다.' },
+  { p: '오늘 불편했던 일 속에 어떤 기회가 있었나요?', t: 'text', a: '회의가 길어져 답답했지만, 덕분에 내가 정리를 잘한다는 걸 알았다.' },
+  { p: '오천억 원을 번 나는 지금 무엇을 하고 있을까요?', t: 'text', a: '바닷가 작은 집에서 아침에 글을 쓰고, 오후엔 사람들을 돕고 있을 것 같다.' }] };
 function renderAnswer(s) {
   const a = s.a;
   if (s.t === 'sort') {
@@ -1712,7 +1715,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 89;
+const APP_VERSION = 90;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
