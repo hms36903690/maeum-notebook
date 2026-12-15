@@ -82,6 +82,10 @@ button.sk:hover, a.sk:hover { transform: rotate(0) translate(-1px,-2px); box-sha
 .card-title { font-size: 1.35rem; font-weight: 700; font-family: var(--font-body); }
 .meta { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: .95rem; white-space: nowrap; }
 .desc { color: var(--ink-soft); margin-top: 6px; }
+.pair-card { display: flex; flex-direction: column; gap: 8px; }
+.pair-pick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: 12px 10px 14px 9px / 10px 14px 9px 12px; padding: 10px 12px; cursor: pointer; }
+.pair-pick .card-title { flex: 1 1 auto; }
+.pair-pick .desc { flex: 1 1 100%; margin: 0; }
 .pill {
   background: var(--marker); color: var(--marker-ink); font-size: .85rem; padding: 1px 10px;
   border-radius: 10px 4px 12px 5px / 5px 12px 4px 10px;
@@ -379,7 +383,7 @@ const QUESTION_POOL = [
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 const EXERCISES = [
-  { id: 'inner3', title: '내면 언어 일기', time: '10분',
+  { id: 'inner3', title: '내면 언어 일기', time: '10분', pair: 'thanks',
     desc: '매일 3가지 생각 · 오늘의 일기, 오늘의 기회, 오천억 원을 벌었다면.',
     intro: '쓰는 순간, 보이기 시작합니다. 보이지 않던 내면 언어를 꺼내 놓으면, 바꿀 수 있습니다.', meta: '매일 3가지 생각 · 10분 ·',
     steps: [
@@ -520,6 +524,11 @@ function mapSummary() {
   const leaves = countLeaves();
   return `「${esc(map.goal)}」 · 잎 ${leaves}장. 오늘 체크하러 가기 →`;
 }
+// 한 자리에서 두 카드 중 골라 쓰기 (내면 언어 일기 · 감사 세 줄)
+function pairCard(a, b) {
+  const pick = e => `<button type="button" class="pair-pick" data-go="ex-${e.id}"><span class="card-title">${e.title}</span><span class="meta">${e.time}</span><span class="desc">${e.desc}</span></button>`;
+  return `<div class="sk pair-card"><p class="step-label" style="margin:0">오늘은 어느 쪽을 쓸까요?</p>${pick(a)}${pick(b)}</div>`;
+}
 function viewHome() {
   const q = query.trim();
   const list = EXERCISES.filter(e => !e.hidden && (!q || (e.title + e.desc).includes(q)));
@@ -536,7 +545,7 @@ function viewHome() {
   </button>
   <svg class="divider" viewBox="0 0 600 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6 C80 3 150 8 230 5 S390 3 470 6 S560 7 598 4"/></svg>
   <div class="list" id="exList">
-    ${list.map(e => `
+    ${list.map(e => e.pair && !q ? pairCard(e, exById(e.pair)) : `
       <button type="button" class="sk" data-go="ex-${e.id}">
         <div class="row"><span class="card-title">${e.title}</span>
           <span class="meta">${e.tag ? `<span class="pill">${e.tag}</span>` : ''}${e.time}</span></div>
@@ -1716,7 +1725,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 92;
+const APP_VERSION = 93;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
