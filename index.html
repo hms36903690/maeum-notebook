@@ -380,12 +380,12 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 
 const EXERCISES = [
   { id: 'inner3', title: '내면 언어 일기', time: '10분',
-    desc: '매일 3가지 생각 · 오늘의 일기, 오늘의 기회, 천억 원을 벌었다면.',
+    desc: '매일 3가지 생각 · 오늘의 일기, 오늘의 기회, 오천억 원을 벌었다면.',
     intro: '쓰는 순간, 보이기 시작합니다. 보이지 않던 내면 언어를 꺼내 놓으면, 바꿀 수 있습니다.', meta: '매일 3가지 생각 · 10분 ·',
     steps: [
       { p: '오늘의 일기', h: '그날을 쓰다 보면 내가 무슨 생각을 하며 사는지 알게 됩니다.', big: true },
       { p: '오늘의 기회', h: '불편했던 상황을 다시 보면, 그 안에서 매일 기회를 보게 됩니다.' },
-      { p: '천억 원을 벌었다면', h: '지금 뭘 하고 있을까? 매일 묻다 보면 진정으로 원하는 것을 찾게 됩니다.' }
+      { p: '오천억 원을 벌었다면', h: '지금 뭘 하고 있을까? 매일 묻다 보면 진정으로 원하는 것을 찾게 됩니다.' }
     ] },
   // 감사 세 줄: 목록에서는 뺐어요(예전에 쓴 기록을 열고 고칠 때만 써요)
   { id: 'thanks', title: '감사 세 줄', time: '3분', hidden: true,
@@ -902,7 +902,7 @@ function viewShelf() {
 const SAMPLE_ENTRY = { id: 'sample', ex: 'inner3', title: '내면 언어 일기', date: today(), sample: true, steps: [
   { p: '오늘의 일기', t: 'text', a: '아침부터 일이 몰려서 하루 종일 "시간이 없다"는 말을 달고 살았다.' },
   { p: '오늘의 기회', t: 'text', a: '회의가 길어져 답답했지만, 덕분에 내가 정리를 잘한다는 걸 알았다.' },
-  { p: '천억 원을 벌었다면', t: 'text', a: '바닷가 작은 집에서 아침에 글을 쓰고, 오후엔 사람들을 돕고 있을 것 같다.' }] };
+  { p: '오천억 원을 벌었다면', t: 'text', a: '바닷가 작은 집에서 아침에 글을 쓰고, 오후엔 사람들을 돕고 있을 것 같다.' }] };
 function renderAnswer(s) {
   const a = s.a;
   if (s.t === 'sort') {
@@ -1712,7 +1712,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 88;
+const APP_VERSION = 89;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
