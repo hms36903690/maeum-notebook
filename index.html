@@ -82,10 +82,12 @@ button.sk:hover, a.sk:hover { transform: rotate(0) translate(-1px,-2px); box-sha
 .card-title { font-size: 1.35rem; font-weight: 700; font-family: var(--font-body); }
 .meta { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: .95rem; white-space: nowrap; }
 .desc { color: var(--ink-soft); margin-top: 6px; }
-.pair-card { display: flex; flex-direction: column; gap: 8px; }
-.pair-pick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: 12px 10px 14px 9px / 10px 14px 9px 12px; padding: 10px 12px; cursor: pointer; }
-.pair-pick .card-title { flex: 1 1 auto; }
-.pair-pick .desc { flex: 1 1 100%; margin: 0; }
+.pair-card { display: flex; flex-direction: column; gap: 10px; }
+.pair-head { width: 100%; text-align: left; font: inherit; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; }
+.pair-head .desc { margin: 4px 0 0; }
+.pair-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: 12px 10px 14px 9px / 10px 14px 9px 12px; padding: 12px; cursor: pointer; min-width: 0; }
+.pair-pick .card-title { font-size: 1.15rem; }
 .pill {
   background: var(--marker); color: var(--marker-ink); font-size: .85rem; padding: 1px 10px;
   border-radius: 10px 4px 12px 5px / 5px 12px 4px 10px;
@@ -524,10 +526,13 @@ function mapSummary() {
   const leaves = countLeaves();
   return `「${esc(map.goal)}」 · 잎 ${leaves}장. 오늘 체크하러 가기 →`;
 }
-// 한 자리에서 두 카드 중 골라 쓰기 (내면 언어 일기 · 감사 세 줄)
+// 한 자리에서 두 카드 중 골라 쓰기 (내면 언어 일기 · 감사 세 줄): 누르면 두 개가 나란히 펼쳐져요
+let pairOpen = false;
 function pairCard(a, b) {
-  const pick = e => `<button type="button" class="pair-pick" data-go="ex-${e.id}"><span class="card-title">${e.title}</span><span class="meta">${e.time}</span><span class="desc">${e.desc}</span></button>`;
-  return `<div class="sk pair-card"><p class="step-label" style="margin:0">오늘은 어느 쪽을 쓸까요?</p>${pick(a)}${pick(b)}</div>`;
+  const pick = e => `<button type="button" class="pair-pick" data-go="ex-${e.id}"><span class="card-title">${e.title}</span><span class="meta">${e.time}</span></button>`;
+  return `<div class="sk pair-card"><button type="button" class="pair-head" id="pairToggle" aria-expanded="${pairOpen}">
+      <div class="row"><span class="card-title">${a.title} · ${b.title}</span><span class="meta">${pairOpen ? '접기 ▴' : '골라 쓰기 ▾'}</span></div></button>
+    ${pairOpen ? `<div class="pair-row">${pick(a)}${pick(b)}</div>` : ''}</div>`;
 }
 function viewHome() {
   const q = query.trim();
@@ -1014,6 +1019,7 @@ function afterRender(h) {
     if (ta && !ta.value) ta.focus();
   }
   if (h.startsWith('ex-') && run && run.done) { /* 완료 화면: 다음 진입 시 새로 시작 */ const r = run; setTimeout(() => { if (run === r) run = null; }, 0); }
+  if ($('pairToggle')) $('pairToggle').onclick = () => { pairOpen = !pairOpen; route(); };
   if (h === 'map') {
     const f = $('mapForm');
     const saveForm = msg => {
@@ -1725,7 +1731,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 93;
+const APP_VERSION = 94;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
