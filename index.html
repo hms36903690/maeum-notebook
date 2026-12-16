@@ -68,6 +68,15 @@ p { margin: 0; }
 .flow button { font-family: inherit; color: var(--ink); cursor: pointer; }
 .flow button { flex: 1 1 0; min-width: 0; text-align: center; padding: 10px 2px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--card); font-weight: 700; font-size: clamp(.78rem, 3.4vw, 1.05rem); white-space: nowrap; letter-spacing: -.02em; }
 .flow i { flex: none; font-style: normal; color: #b8913a; font-weight: 700; }
+.flow-wrap { display: flex; flex-direction: column; gap: 6px; }
+.flow-year { align-self: flex-start; font: inherit; font-weight: 700; color: #b8913a; background: none; border: 0; padding: 0; cursor: pointer; letter-spacing: .02em; }
+.flow button.done:not(.end) { border-color: #b8913a; box-shadow: inset 0 -3px 0 #e2bf6a; }
+.year-nav { display: flex; align-items: center; gap: 12px; }
+.year-nav button { font: inherit; font-size: 1.2rem; background: none; border: 1.5px solid var(--line); border-radius: 10px; padding: 2px 12px; cursor: pointer; color: var(--ink); }
+.year-sec { display: flex; flex-direction: column; gap: 4px; }
+.year-sec .year-tag { align-self: flex-start; font-weight: 700; padding: 4px 12px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--card); }
+.year-sec .year-tag.end { background: #141b2d; border-color: #141b2d; color: #e2bf6a; }
+.year-sec textarea { min-height: 5.7em; }
 .flow button.end { background: #141b2d; border-color: #141b2d; color: #e2bf6a; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
@@ -483,15 +492,44 @@ const EXERCISES = [
       { p: '생각을 뒤집어 보고, 뒤집은 말이 맞는 예를 찾아요.', show: 0, h: '예: "나는 나를 무시해." "그 사람은 나를 존중해."' }
     ] }
 ];
-// 첫 화면 흐름 그림: 칸을 누르면 그 주제로 글을 써요
+// 첫 화면 흐름 그림: 1년 목표 한 묶음 (건강(목표) → 에너지 → 나눔 → 소득)
 const FLOW = [
-  { id: 'flow-health', title: '건강(목표)', p: '내 건강과 목표를 위해 오늘 무엇을 했나요?', h: '몸과 마음을 돌본 일, 목표에 다가간 한 걸음을 적어요.' },
-  { id: 'flow-energy', title: '에너지', p: '오늘 나에게 에너지를 준 것은 무엇이고, 빼앗은 것은 무엇인가요?', h: '에너지가 차오른 순간과 빠져나간 순간을 적어요.' },
-  { id: 'flow-share', title: '나눔', p: '오늘 누구에게 무엇을 나눴나요?', h: '내 시간, 마음, 지식, 웃음… 작은 것도 나눔이에요.' },
-  { id: 'flow-income', title: '소득', p: '나눔이 어떻게 소득으로 돌아오고 있나요?', h: '오늘 들어온 것, 앞으로 만들 소득을 적어요.' }
+  { key: 'health', id: 'flow-health', title: '건강(목표)', p: '올해 내 건강과 목표는 무엇인가요? 이를 위해 무엇을 할까요?', h: '몸과 마음, 이루고 싶은 목표를 적어요.' },
+  { key: 'energy', id: 'flow-energy', title: '에너지', p: '건강해진 나는 어떤 에너지로 하루를 사나요?', h: '나를 채우는 것과 빼앗는 것도 적어요.' },
+  { key: 'share', id: 'flow-share', title: '나눔', p: '그 에너지로 누구에게 무엇을 나눌까요?', h: '시간, 마음, 지식, 웃음… 작은 것도 나눔이에요.' },
+  { key: 'income', id: 'flow-income', title: '소득', p: '나눔이 어떤 소득으로 돌아오나요? 올해 소득 목표는?', h: '금액이나 모습을 구체적으로 적어요.' }
 ];
+// 예전에 칸마다 따로 쓴 글을 열 수 있게 카드는 숨겨서 남겨 둬요
 FLOW.forEach(f => EXERCISES.push({ id: f.id, title: f.title, time: '5분', hidden: true, desc: f.h,
   intro: '건강(목표) → 에너지 → 나눔 → 소득', meta: '5분 ·', steps: [{ p: f.p, h: f.h, big: true }] }));
+let planYear = new Date().getFullYear(), yearFocus = '';
+const yearsAll = () => store.get('years', {});
+const yearFilled = (y, k) => !!((yearsAll()[y] || {})[k] || '').trim();
+function viewYear() {
+  const y = planYear, d = yearsAll()[y] || {};
+  return `<button type="button" class="back" data-go="home">← 목록으로</button>
+  <header style="display:flex;flex-direction:column;gap:10px"><h1 style="font-size:1.9rem">1년 목표</h1>
+    <div class="year-nav"><button type="button" data-year-step="-1" aria-label="지난해">◀</button><span class="prompt" style="margin:0">${y}년</span><button type="button" data-year-step="1" aria-label="다음 해">▶</button></div>
+    <p class="lead" style="margin:0">건강(목표) → 에너지 → 나눔 → 소득, 1년을 한 묶음으로 적어요.</p></header>
+  <form class="sk" id="yearForm" style="transform:none;display:flex;flex-direction:column;gap:16px">
+    ${FLOW.map((f, i) => `<label class="year-sec"><span class="year-tag${i === FLOW.length - 1 ? ' end' : ''}">${i ? '→ ' : ''}${f.title}</span>
+      <span class="desc" style="margin:2px 0 0">${f.h}</span><span class="prompt" style="font-size:1.25rem;margin:0">${f.p}</span>
+      <textarea id="y_${f.key}" rows="3">${esc(d[f.key] || '')}</textarea></label>`).join('')}
+    <div class="actions"><span class="step-label">${d.mod ? '책장에도 같이 저장돼요' : ''}</span><button class="btn primary" type="submit">저장</button></div>
+  </form>`;
+}
+// 저장하면 책장의 '○○년 목표' 기록도 같이 고쳐요(해마다 하나)
+function saveYear() {
+  const y = planYear, all = yearsAll(), d = { mod: Date.now() };
+  FLOW.forEach(f => { d[f.key] = (document.getElementById('y_' + f.key).value || '').trim(); });
+  if (!FLOW.some(f => d[f.key])) return toast('한 칸이라도 적어 주세요');
+  all[y] = d; store.set('years', all);
+  const steps = FLOW.map(f => ({ p: f.title, t: 'text', a: d[f.key] }));
+  const e = entries.find(x => x.yearKey === y);
+  if (e) { e.steps = steps; e.mod = Date.now(); }
+  else entries.unshift({ id: 'e' + Date.now(), ex: 'year', title: `${y}년 목표 · 건강 → 에너지 → 나눔 → 소득`, date: today(), at: Date.now(), mod: Date.now(), yearKey: y, steps });
+  saveEntries(); toast('저장했어요 · 책장에도 넣었어요'); route();
+}
 const exById = id => EXERCISES.find(e => e.id === id);
 
 // ---------- 상태 ----------
@@ -525,12 +563,13 @@ function route() {
   if (h === 'month' || h === 'timebox') { location.replace('#home'); return; }   // 월간 계획·타임박싱은 뺐어요 (써 둔 기록은 지우지 않고 보관)
   if (h === 'security') { location.hash = 'shelf'; return; }
   if (false) { document.getElementById('tabs').innerHTML = TABS.map(([k, l]) => `<button type="button" class="${k === 'shelf' ? 'on' : ''}" data-go="${k}">${l}</button>`).join(''); app.innerHTML = viewSecurity(); afterSecurity(); return; }
-  const base = h.startsWith('ex-') || h === 'map' ? 'home' : h.startsWith('entry-') ? 'shelf' : h;
+  const base = h.startsWith('ex-') || h === 'map' || h === 'year' ? 'home' : h.startsWith('entry-') ? 'shelf' : h;
   document.getElementById('tabs').innerHTML = TABS.map(([k, l]) =>
     `<button type="button" class="${k === base ? 'on' : ''}" data-go="${k}">${l}</button>`).join('');
   document.getElementById('sideGo').hidden = base !== 'home';
   if (h.startsWith('ex-')) app.innerHTML = viewRun(h.slice(3));
   else if (h === 'map') app.innerHTML = viewMap();
+  else if (h === 'year') app.innerHTML = viewYear();
   else if (h === 'together') app.innerHTML = viewTogether();
   else if (h === 'calendar') app.innerHTML = viewCalendar();
   else if (h.startsWith('entry-')) app.innerHTML = viewEntry(h.slice(6));
@@ -564,7 +603,8 @@ function viewHome() {
   <header style="display:flex;flex-direction:column;gap:10px">
     ${latestVersion > APP_VERSION ? `<button type="button" class="update-bar" data-update>새 버전이 있어요 · 눌러서 업데이트 ↻</button>` : ''}
     <h1>자신과 대화하기</h1>
-    <div class="flow" aria-label="건강(목표)에서 에너지, 나눔, 소득으로. 누르면 글을 써요">${FLOW.map((f, i) => `${i ? '<i>→</i>' : ''}<button type="button" data-go="ex-${f.id}"${i === FLOW.length - 1 ? ' class="end"' : ''}>${f.title}</button>`).join('')}</div>
+    <div class="flow-wrap"><button type="button" class="flow-year" data-year-go="">${planYear}년 · 1년 목표</button>
+    <div class="flow" aria-label="${planYear}년 목표: 건강(목표), 에너지, 나눔, 소득. 누르면 글을 써요">${FLOW.map((f, i) => `${i ? '<i>→</i>' : ''}<button type="button" data-year-go="${f.key}" class="${i === FLOW.length - 1 ? 'end' : ''}${yearFilled(planYear, f.key) ? ' done' : ''}">${f.title}</button>`).join('')}</div></div>
     <p class="lead">질문을 따라 쓰다 보면 내 마음이 보여요.</p>
   </header>
   <button type="button" class="sk" data-go="map">
@@ -1042,6 +1082,12 @@ function afterRender(h) {
     if (ta && !ta.value) ta.focus();
   }
   if (h.startsWith('ex-') && run && run.done) { /* 완료 화면: 다음 진입 시 새로 시작 */ const r = run; setTimeout(() => { if (run === r) run = null; }, 0); }
+  document.querySelectorAll('[data-year-go]').forEach(b => b.onclick = () => { yearFocus = b.dataset.yearGo; location.hash = 'year'; });
+  if (h === 'year') {
+    $('yearForm').onsubmit = ev => { ev.preventDefault(); saveYear(); };
+    document.querySelectorAll('[data-year-step]').forEach(b => b.onclick = () => { planYear += +b.dataset.yearStep; yearFocus = ''; route(); });
+    if (yearFocus && $('y_' + yearFocus)) { const t = $('y_' + yearFocus); t.scrollIntoView({ block: 'center' }); t.focus(); yearFocus = ''; }
+  }
   document.querySelectorAll('[data-pair]').forEach(b => b.onclick = () => { pairOpen[b.dataset.pair] = !pairOpen[b.dataset.pair]; route(); });
   if (h === 'map') {
     const f = $('mapForm');
@@ -1481,6 +1527,9 @@ function mergeDB(a, b) {
   out.entries = byId(a.entries, b.entries);
   out.posts = byId(a.posts, b.posts);
   out.forest = byId(a.forest, b.forest);
+  const ya = a.years || {}, yb = b.years || {}, years = {};   // 1년 목표: 해마다 더 나중에 고친 쪽
+  for (const y of new Set([...Object.keys(ya), ...Object.keys(yb)])) years[y] = !ya[y] ? yb[y] : !yb[y] ? ya[y] : ((ya[y].mod || 0) >= (yb[y].mod || 0) ? ya[y] : yb[y]);
+  if (Object.keys(years).length) out.years = years;
   out.cats = [...new Set([...(b.cats || []), ...(a.cats || [])])].filter(c => !del['cat:' + c]);
   for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if (k.startsWith('draft:')) {
     const x = a[k], y = b[k], w = !x ? y : !y ? x : ((x.savedAt || 0) >= (y.savedAt || 0) ? x : y);
@@ -1754,7 +1803,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 97;
+const APP_VERSION = 98;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
