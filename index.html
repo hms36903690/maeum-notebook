@@ -439,11 +439,18 @@ const EXERCISES = [
       { p: '이 규칙에 이름을 붙여요. 그리고 한때 나를 어떻게 지켜 줬는지 적어요.', t: 'list', n: 2, labels: ['이름', '지켜 준 일'], show: 3,
         h: '예: 이름 “늘 대기 중” · 지켜 준 일 “혼나지 않게 해 줬다”' }
     ] },
-  { id: 'ask', title: '나에게 묻고 답하기', time: '5분~',
+  { id: 'ask', title: '나에게 묻고 답하기', time: '5분~', pair: 'dislike',
     desc: '질문을 하나씩 받아 답해요. 내가 나에게 질문을 던져도 돼요.',
     intro: '질문을 하나씩 받아 답해요. 답한 뒤에는 다음 질문을 받거나, 내가 나에게 질문을 던져도 돼요. 그만하고 싶을 때 끝내면 돼요.',
     meta: '5분부터 ·',
     build: () => shuffle(QUESTION_POOL).slice(0, 1).map(p => ({ p, swap: true })) },
+  { id: 'dislike', title: '하기 싫은 일 리스트', time: '5분', hidden: true,
+    desc: '하기 싫은데 하고 있는 일, 자꾸 미루는 일을 꺼내 적어요.',
+    intro: '하기 싫은데 하고 있는 일, 자꾸 미루는 일을 떠오르는 대로 꺼내 적어요. 적어 두면 무엇이 나를 무겁게 하는지 보여요.', meta: '5분 ·',
+    steps: [
+      { p: '하기 싫은 일 리스트', t: 'list', n: 7, h: '떠오르는 대로 적어요. 빈칸은 남겨도 돼요.' },
+      { p: '그중 하나를 골라, 왜 하기 싫은지 적어요.', show: 0, pickShow: true, h: '위에서 하나를 누르면 글 앞에 들어가요. 안 해도 되는 일인지, 다르게 할 방법은 없는지도 같이요.' }
+    ] },
   { id: 'letter', title: '미래의 내가 나에게 쓰는 편지', time: '10분',
     intro: '원하는 모습이 된 미래의 내가, 지금의 나에게 무엇을 하면 좋을지 편지로 말해 줘요.', meta: '10분 ·',
     desc: '원하는 모습이 된 미래의 내가 지금의 나에게, 무엇을 하면 좋을지 말해 줘요.',
@@ -531,12 +538,13 @@ function mapSummary() {
   return `「${esc(map.goal)}」 · 잎 ${leaves}장. 오늘 체크하러 가기 →`;
 }
 // 한 자리에서 두 카드 중 골라 쓰기 (내면 언어 일기 · 감사 세 줄): 누르면 두 개가 나란히 펼쳐져요
-let pairOpen = false;
+const pairOpen = {};
 function pairCard(a, b) {
   const pick = e => `<button type="button" class="pair-pick" data-go="ex-${e.id}"><span class="card-title">${e.title}</span><span class="meta">${e.time}</span></button>`;
-  return `<div class="sk pair-card"><button type="button" class="pair-head" id="pairToggle" aria-expanded="${pairOpen}">
-      <div class="row"><span class="card-title">${a.title} · ${b.title}</span><span class="meta">${pairOpen ? '접기 ▴' : '골라 쓰기 ▾'}</span></div></button>
-    ${pairOpen ? `<div class="pair-row">${pick(a)}${pick(b)}</div>` : ''}</div>`;
+  const open = !!pairOpen[a.id];
+  return `<div class="sk pair-card"><button type="button" class="pair-head" data-pair="${a.id}" aria-expanded="${open}">
+      <div class="row"><span class="card-title">${a.title} · ${b.title}</span><span class="meta">${open ? '접기 ▴' : '골라 쓰기 ▾'}</span></div></button>
+    ${open ? `<div class="pair-row">${pick(a)}${pick(b)}</div>` : ''}</div>`;
 }
 function viewHome() {
   const q = query.trim();
@@ -644,7 +652,6 @@ function viewRun(id) {
     ${s.h && !s.label ? `<p class="desc" style="margin:0 0 10px">${s.h}</p>` : '<div style="height:10px"></div>'}
     ${above}${input}
     ${s.swap && !s.own ? '<button type="button" class="btn ghost" id="ownBtn" style="padding:6px 0 0">내가 나에게 질문 만들기 ✎</button>' : ''}
-    ${ex.id === 'ask' && !run.steps.some(x => x.dislike) ? '<button type="button" class="btn ghost" id="dislikeBtn" style="padding:6px 0 0">하기 싫은 일 리스트 쓰기 ✎</button>' : ''}
   </section>
   <div class="actions">
     <button type="button" class="btn" id="prev" ${run.step === 0 ? 'disabled' : ''}>이전</button>
@@ -1002,13 +1009,6 @@ function afterRender(h) {
       const used = run.steps.map(x => x.p); const pick = shuffle(QUESTION_POOL.filter(p => !used.includes(p)))[0];
       if (pick) { s.p = pick; s.own = false; saveDraft(); route(); }
     };
-    // 하기 싫은 일 리스트: 지금 질문이 비어 있으면 그 자리에, 아니면 다음 장으로
-    if ($('dislikeBtn')) $('dislikeBtn').onclick = () => {
-      const st = { p: '하기 싫은 일 리스트', t: 'list', n: 7, dislike: true, h: '하기 싫은데 하고 있는 일, 자꾸 미루는 일을 떠오르는 대로 적어요. 빈칸은 남겨도 돼요.' };
-      if (!hasAnswer(run.answers[run.step])) { run.steps[run.step] = st; run.answers[run.step] = Array(st.n).fill(''); }
-      else { run.steps.push(st); run.answers.push(Array(st.n).fill('')); run.step = run.steps.length - 1; }
-      saveDraft(); route(); window.scrollTo(0, 0);
-    };
     if ($('ownBtn')) $('ownBtn').onclick = () => { s.own = true; s.p = ''; saveDraft(); route(); $('ownQ').focus(); };
     $('prev').onclick = () => { run.step--; saveDraft(); route(); };
     document.querySelectorAll('[data-choose]').forEach(b => b.onclick = () => {
@@ -1032,7 +1032,7 @@ function afterRender(h) {
     if (ta && !ta.value) ta.focus();
   }
   if (h.startsWith('ex-') && run && run.done) { /* 완료 화면: 다음 진입 시 새로 시작 */ const r = run; setTimeout(() => { if (run === r) run = null; }, 0); }
-  if ($('pairToggle')) $('pairToggle').onclick = () => { pairOpen = !pairOpen; route(); };
+  document.querySelectorAll('[data-pair]').forEach(b => b.onclick = () => { pairOpen[b.dataset.pair] = !pairOpen[b.dataset.pair]; route(); });
   if (h === 'map') {
     const f = $('mapForm');
     const saveForm = msg => {
@@ -1744,7 +1744,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 95;
+const APP_VERSION = 96;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
