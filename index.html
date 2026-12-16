@@ -515,7 +515,7 @@ function viewYear() {
     ${FLOW.map((f, i) => `<label class="year-sec"><span class="year-tag${i === FLOW.length - 1 ? ' end' : ''}">${i ? '→ ' : ''}${f.title}</span>
       <span class="desc" style="margin:2px 0 0">${f.h}</span><span class="prompt" style="font-size:1.25rem;margin:0">${f.p}</span>
       <textarea id="y_${f.key}" rows="3">${esc(d[f.key] || '')}</textarea></label>`).join('')}
-    <div class="actions"><span class="step-label">${d.mod ? '책장에도 같이 저장돼요' : ''}</span><button class="btn primary" type="submit">저장</button></div>
+    <div class="actions"><span class="step-label">${d.mod ? '책장과 서로 맞춰져요' : ''}</span><button class="btn primary" type="submit">저장</button></div>
   </form>`;
 }
 // 저장하면 책장의 '○○년 목표' 기록도 같이 고쳐요(해마다 하나)
@@ -1265,7 +1265,13 @@ function afterRender(h) {
       $('editSave').onclick = () => {
         const i = entries.findIndex(x => x.id === id); if (i < 0) return;
         entries[i] = { ...ed, mod: Date.now() };   // 고친 시각을 남겨서 다른 기기에도 고친 내용이 이겨요
-        saveEntries(); entryEdit = null; toast('수정했어요'); route();
+        saveEntries();
+        if (ed.yearKey) {   // 1년 목표 기록이면 1년 목표 화면에도 같이 고쳐요
+          const all = yearsAll(), d = { mod: Date.now() };
+          FLOW.forEach((f, k) => { const st = ed.steps.find(x => x.p === f.title) || ed.steps[k]; d[f.key] = String((st && st.a) || '').trim(); });
+          all[ed.yearKey] = d; store.set('years', all);
+        }
+        entryEdit = null; toast(ed.yearKey ? '수정했어요 · 1년 목표에도 고쳤어요' : '수정했어요'); route();
       };
       return;
     }
@@ -1803,7 +1809,7 @@ function bindInstall() {
 
 // ---------- 앱 업데이트 ----------
 // 고칠 때마다 이 숫자와 sw.js의 'maeum-notebook-vN'을 같이 올려요.
-const APP_VERSION = 98;
+const APP_VERSION = 99;
 let latestVersion = 0, checkingUpdate = false, lastCheck = 0;
 async function checkUpdate(show) {
   if (checkingUpdate) return; checkingUpdate = true;
